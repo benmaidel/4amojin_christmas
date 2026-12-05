@@ -329,7 +329,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     <div class="panel-head">
       <div>
         <h2 id="h-list"><span class="arrow">→</span> Mitbringliste</h2>
-        <p>Wer bringt was? Trag dich ein oder ergänze dein Mitbringsel. Alle sehen Änderungen sofort.</p>
+        <p>Wer bringt was? Momentaufnahme der Mitbringliste vom 05.12.2026. Änderungen und neue Einträge sind auf dieser Seite nicht möglich.</p>
       </div>
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Filter">
@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
   <footer>
     Gästeliste aus der Nuudel-Umfrage „4amojin Xmas Party“ (Fr 11.12.2026, alle mit Ja oder unter Vorbehalt, Stand 02.12.2026).
-    Die Richtwerte im Raclette-Check sind Faustregeln und lassen sich über „Bedarf bearbeiten“ anpassen.
+    Datenübernahme aus der Google-Tabelle am 05.12.2026. Keine automatische Aktualisierung. Die Richtwerte im Raclette-Check sind Faustregeln; fehlende Mengen bleiben als offen gekennzeichnet.
   </footer>
 </main>
 
@@ -464,7 +464,8 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fmtG = g => g >= 1000 ? `${nf.format(g / 1000)} kg` : `${nf.format(Math.round(g))} g`;
 
-  const state = { guests: [], needs: [], status: "loading", canWrite: true, filter: "all", cat: null, db: null, me: null };
+  const SNAPSHOT_GUESTS = [{"id": "sheet-1", "nr": 1, "name": "FXB", "rsvp": "Ja", "items": [{"what": "Brot & Baguette", "cats": ["Brot & Baguette"], "amount": "", "veg": "", "note": ""}]}, {"id": "sheet-2", "nr": 2, "name": "TIF", "rsvp": "Ja", "items": [{"what": "Fleisch", "cats": ["Fleisch, Wurst & Fisch"], "amount": "2kg", "veg": "nein", "note": ""}]}, {"id": "sheet-3", "nr": 3, "name": "FXM", "rsvp": "Ja", "items": [{"what": "Gerät", "cats": ["Raclette-Gerät"], "amount": "1", "veg": "", "note": "8er"}, {"what": "Schinken, Kabanos, Speck, Shrimps", "cats": ["Fleisch, Wurst & Fisch"], "amount": "ausreichend", "veg": "nein", "note": ""}]}, {"id": "sheet-4", "nr": 4, "name": "BNM", "rsvp": "Ja", "items": [{"what": "Kartoffeln, Kräuterquark, bisschen was Eingelegtes", "cats": ["Kartoffeln", "Eingelegtes", "Saucen & Dips"], "amount": "x", "veg": "nein", "note": ""}]}, {"id": "sheet-5", "nr": 5, "name": "FMW", "rsvp": "Ja", "items": [{"what": "Nachtisch, Nicht-alkoholische Getränke, Kinderpunsch", "cats": ["Getränke", "Obst & Dessert"], "amount": "ausreichend für alle", "veg": "ja", "note": ""}]}, {"id": "sheet-6", "nr": 6, "name": "MIC", "rsvp": "Ja", "items": []}, {"id": "sheet-7", "nr": 7, "name": "BUB", "rsvp": "Ja", "items": [{"what": "Käse", "cats": ["Käse"], "amount": "", "veg": "", "note": ""}]}, {"id": "sheet-8", "nr": 8, "name": "JOB", "rsvp": "Unter Vorbehalt", "items": []}, {"id": "sheet-9", "nr": 9, "name": "DSL", "rsvp": "Ja", "items": []}, {"id": "sheet-10", "nr": 10, "name": "PHG", "rsvp": "Ja", "items": []}, {"id": "sheet-11", "nr": 11, "name": "VCM", "rsvp": "Unter Vorbehalt", "items": []}, {"id": "sheet-12", "nr": 12, "name": "HYB", "rsvp": "Ja", "items": []}, {"id": "sheet-13", "nr": 13, "name": "UHR", "rsvp": "Ja", "items": []}, {"id": "sheet-14", "nr": 14, "name": "JOS", "rsvp": "Ja", "items": []}];
+  const state = { guests: SNAPSHOT_GUESTS, needs: [], status: "ready", canWrite: false, filter: "all", cat: null, db: null, me: null };
   try { state.me = localStorage.getItem(ME_KEY); } catch (_) {}
   const saveMe = id => { state.me = id; try { id ? localStorage.setItem(ME_KEY, id) : localStorage.removeItem(ME_KEY); } catch (_) {} };
 
@@ -588,7 +589,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     $("edit-needs").hidden = !canClaim;
 
     // Notes above the list
-    let notes = "";
+    let notes = `<div class="note-bar">Stand: 05.12.2026 · Feste Momentaufnahme · Keine automatische Aktualisierung</div>`;
     if (me && canClaim) notes += `<div class="note-bar"><span class="me-line">Du bist <b>${esc(me.name)}</b> auf diesem Gerät.</span><span class="me-line"><button type="button" id="forget-me">Nicht du?</button></span></div>`;
     if (state.cat) notes += `<div class="note-bar filter"><span>Nur Einträge mit Kategorie <b>${esc(labelOf(state.cat))}</b></span><button type="button" id="clear-cat">Filter aufheben</button></div>`;
     if (!state.canWrite && state.db) notes += `<div class="note-bar">Du kannst die Liste ansehen, aber nicht bearbeiten. Frag die Person, die sie geteilt hat, nach Bearbeitungsrechten.</div>`;
@@ -998,32 +999,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   snow();
   render();
 
-  (async () => {
-    const c = window.claude;
-    if (!c || typeof c.use !== "function") { state.status = "unavailable"; render(); return; }
-    let db = null, user = null;
-    try { [db, user] = await Promise.all([c.use("db"), c.use("user")]); } catch (_) {}
-    if (!db) { state.status = "unavailable"; render(); return; }
-    state.db = db;
-    try { if (user && (await user.can("data.write")) === false) state.canWrite = false; } catch (_) {}
-    // Ready once both the guest list and the Bedarf list have answered
-    const got = { guests: false, needs: false };
-    const slowT = setTimeout(() => { if (state.status === "loading") { state.status = "slow"; render(); } }, 10000);
-    const settle = (which, snap, hasData) => {
-      if (!snap.metadata.fromCache || hasData) got[which] = true;
-      if (got.guests && got.needs && state.status !== "error") { clearTimeout(slowT); state.status = "ready"; }
-      render();
-    };
-    const fail = () => { clearTimeout(slowT); state.status = state.guests.length ? "slow" : "error"; render(); };
-    db.collection("guests").onSnapshot(snap => {
-      state.guests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      settle("guests", snap, state.guests.length > 0);
-    }, fail);
-    db.collection("needs").onSnapshot(snap => {
-      state.needs = snap.docs.map(d => ({ docId: d.id, ...d.data() })).filter(n => n.key && n.label);
-      settle("needs", snap, state.needs.length > 0);
-    }, fail);
-  })();
+
 })();
 </script>
 </body></html>
