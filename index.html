@@ -226,6 +226,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 .who-grid button{background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);padding:10px 8px;font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:.05em;overflow-wrap:anywhere}
 .who-grid button:hover{border-color:var(--sky);color:var(--sky)}
 
+.companions{border:1px solid var(--line-strong);border-radius:var(--r);padding:14px;margin:0 0 18px;min-width:0}.companions legend{padding:0 6px;font-weight:600}.companions p,.party-summary{font-size:13px;color:var(--muted);margin:0 0 12px}.companions p:last-child{margin:12px 0 0}.party-summary{margin:-12px 0 24px}.party-line{font-size:12px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(20px);background:var(--surface-2);border:1px solid var(--line-strong);color:var(--fg);padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:50;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -324,17 +325,19 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
 <main class="inner">
   <section class="stats" aria-label="Stand der Mitbringliste">
-    <div class="stat"><span class="v" id="s-yes">–</span><span class="l">Zusagen</span></div>
-    <div class="stat"><span class="v" id="s-maybe">–</span><span class="l">unter Vorbehalt</span></div>
-    <div class="stat"><span class="v" id="s-total">–</span><span class="l">Gäste gesamt</span></div>
-    <div class="stat" id="s-open-wrap"><span class="v" id="s-open">–</span><span class="l">Gäste ohne Eintrag</span><span class="bar"><i id="s-bar" style="width:0%"></i></span></div>
+    <div class="stat"><span class="v" id="s-yes">–</span><span class="l">Personen zugesagt</span></div>
+    <div class="stat"><span class="v" id="s-maybe">–</span><span class="l">Personen unter Vorbehalt</span></div>
+    <div class="stat"><span class="v" id="s-total">–</span><span class="l">Personen gesamt</span></div>
+    <div class="stat" id="s-open-wrap"><span class="v" id="s-open">–</span><span class="l">Mitglieder ohne Mitbringsel</span><span class="bar"><i id="s-bar" style="width:0%"></i></span></div>
   </section>
+
+  <p class="party-summary" id="party-summary" aria-live="polite"></p>
 
   <section class="panel" aria-labelledby="h-check">
     <div class="panel-head">
       <div>
         <h2 id="h-check"><span class="arrow">→</span> Raclette-Check</h2>
-        <p>Was ist abgedeckt, was fehlt noch? Der Bedarf rechnet mit allen Gästen inklusive Zusagen unter Vorbehalt. Mengen in g oder kg werden mitgezählt.</p>
+        <p>Was ist abgedeckt, was fehlt noch? Der Bedarf rechnet mit Mitgliedern und Begleitpersonen inklusive Zusagen unter Vorbehalt. Kinder zählen vorerst als volle Portion; Absagen und offene Zusagen zählen nicht mit. Mengen in g oder kg werden mitgezählt.</p>
       </div>
       <div class="head-actions">
         <span class="tally" id="check-tally"></span>
@@ -350,15 +353,16 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   <section class="panel" aria-labelledby="h-list">
     <div class="panel-head">
       <div>
-        <h2 id="h-list"><span class="arrow">→</span> Mitbringliste</h2>
-        <p>Wer bringt was? Mit dem Link könnt ihr Einträge ergänzen, bearbeiten und entfernen. Änderungen erscheinen bei allen nach spätestens etwa 10 Sekunden.</p>
+        <h2 id="h-list"><span class="arrow">→</span> Mitglieder &amp; Mitbringliste</h2>
+        <p>Mitglieder hinzufügen, Zusagen und Begleitpersonen ändern oder Mitglieder entfernen – alles direkt hier. Mitbringsel sind optional. Änderungen erscheinen bei allen nach spätestens etwa 10 Sekunden.</p>
       </div>
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Filter">
           <button type="button" id="f-all" aria-pressed="true">Alle<span class="n" id="n-all"></span></button>
           <button type="button" id="f-open" aria-pressed="false">Ohne Eintrag<span class="n" id="n-open"></span></button>
         </div>
-        <button type="button" class="btn primary" id="my-entry" hidden>Mein Eintrag</button>
+        <button type="button" class="btn ghost" id="my-entry" hidden>Mein Eintrag</button>
+        <button type="button" class="btn primary" id="add-member" hidden>+ Mitglied hinzufügen</button>
       </div>
     </div>
     <div id="list-notes"></div>
@@ -413,12 +417,20 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
           </select>
         </div>
       </div>
+      <fieldset class="companions"><legend>Wen bringst du mit?</legend>
+        <p>Du selbst zählst als eine erwachsene Person. Hier nur zusätzliche Personen eintragen. Deine Zusage gilt für die ganze Gruppe.</p>
+        <div class="row2">
+          <div class="field"><label for="ed-adults">Weitere Erwachsene</label><input id="ed-adults" type="number" min="0" max="50" step="1" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="ed-children">Kinder</label><input id="ed-children" type="number" min="0" max="50" step="1" inputmode="numeric" value="0"></div>
+        </div>
+        <p id="ed-party" aria-live="polite"></p>
+      </fieldset>
       <div id="ed-items" style="display:flex;flex-direction:column;gap:12px"></div>
       <button type="button" class="btn ghost add-item" id="ed-add-item">+ Noch etwas mitbringen</button>
       <span class="err" id="ed-err" hidden></span>
     </div>
     <div class="dlg-foot">
-      <button type="button" class="btn danger" id="ed-delete" hidden>Eintrag entfernen</button>
+      <button type="button" class="btn danger" id="ed-delete" hidden>Mitglied entfernen</button>
       <span class="sp"></span>
       <button type="button" class="btn ghost" id="ed-cancel">Abbrechen</button>
       <button type="submit" class="btn primary" id="ed-save">Speichern</button>
@@ -493,6 +505,10 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
   /* ---------- Data logic ---------- */
   const attending = g => g.rsvp === "Ja" || g.rsvp === "Unter Vorbehalt";
+  const companionCount = value => Number.isInteger(value) && value >= 0 && value <= 50 ? value : 0;
+  const partySize = g => 1 + companionCount(g.additionalAdults) + companionCount(g.children);
+  const partyTotals = guests => guests.reduce((t,g) => ({ adults: t.adults + 1 + companionCount(g.additionalAdults), children: t.children + companionCount(g.children), total: t.total + partySize(g) }), { adults:0, children:0, total:0 });
+  const partyLabel = g => `${1 + companionCount(g.additionalAdults)} Erw. · ${companionCount(g.children)} Kinder`;
   const itemsOf = g => (Array.isArray(g.items) ? g.items : []).filter(it => it && (String(it.what || "").trim() || (Array.isArray(it.cats) && it.cats.length)));
   const hasEntry = g => itemsOf(g).length > 0;
   // Kategorien: aus der Datenbank, sonst die Richtwerte aus dem Sheet
@@ -522,7 +538,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   function computeCheck(guestCount) {
     return cats().map(c => {
       const entries = [];
-      state.guests.forEach(g => itemsOf(g).forEach(it => { if (catsOf(it).includes(c.key)) entries.push({ g, it }); }));
+      state.guests.filter(attending).forEach(g => itemsOf(g).forEach(it => { if (catsOf(it).includes(c.key)) entries.push({ g, it }); }));
       const names = [...new Set(entries.map(e => e.g.name || "?"))];
       const r = { c, entries, names, have: entries.length };
       const v = Number(c.value) || 0;
@@ -569,19 +585,22 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   function render() {
     const loaded = state.status === "ready" || (state.guests.length && state.status === "slow");
     const att = state.guests.filter(attending);
-    const yes = state.guests.filter(g => g.rsvp === "Ja").length;
-    const maybe = state.guests.filter(g => g.rsvp === "Unter Vorbehalt").length;
+    const yes = partyTotals(state.guests.filter(g => g.rsvp === "Ja")).total;
+    const maybe = partyTotals(state.guests.filter(g => g.rsvp === "Unter Vorbehalt")).total;
+    const totals = partyTotals(att);
     const open = att.filter(g => !hasEntry(g)).length;
 
     $("s-yes").textContent = loaded ? yes : "–";
     $("s-maybe").textContent = loaded ? maybe : "–";
-    $("s-total").textContent = loaded ? att.length : "–";
+    $("s-total").textContent = loaded ? totals.total : "–";
     $("s-open").textContent = loaded ? open : "–";
     $("s-open-wrap").classList.toggle("warn", loaded && open > 0);
     $("s-bar").style.width = loaded && att.length ? `${Math.round(((att.length - open) / att.length) * 100)}%` : "0%";
 
+    $("party-summary").textContent = loaded ? `${state.guests.length} ${state.guests.length === 1 ? "Mitglied" : "Mitglieder"} auf der Liste · erwartet: ${totals.adults} ${totals.adults === 1 ? "Erwachsener" : "Erwachsene"} und ${totals.children} ${totals.children === 1 ? "Kind" : "Kinder"} (inklusive Begleitung und Vorbehalt).` : "";
+
     // Raclette-Check
-    const rows = computeCheck(att.length);
+    const rows = computeCheck(totals.total);
     const covered = rows.filter(r => r.status === "ok").length;
     $("check-tally").innerHTML = loaded ? `<b>${covered}</b> von ${rows.length} abgedeckt` : "";
     const canClaim = state.canWrite && state.db && loaded;
@@ -607,7 +626,8 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     const me = meGuest();
     const myBtn = $("my-entry");
     myBtn.hidden = !canClaim;
-    myBtn.textContent = me ? `Mein Eintrag (${me.name})` : "Eintragen";
+    $("add-member").hidden = !canClaim;
+    myBtn.textContent = me ? `Mein Eintrag (${me.name})` : "Meinen Eintrag wählen";
     $("edit-needs").hidden = !canClaim;
 
     // Notes above the list
@@ -628,7 +648,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
         : `<li class="list-state"><b>Mitbringliste wird geladen …</b>Gleich siehst du, wer was mitbringt.</li>`;
       return;
     }
-    if (!state.guests.length) { list.innerHTML = `<li class="list-state"><b>Noch niemand eingetragen</b>Tipp auf „Eintragen“, um den ersten Eintrag anzulegen.</li>`; return; }
+    if (!state.guests.length) { list.innerHTML = `<li class="list-state"><b>Noch niemand eingetragen</b>Tipp auf „Mitglied hinzufügen“, um die Liste zu starten.</li>`; return; }
     let shown = state.guests.slice().sort((a, b) => (a.nr ?? 999) - (b.nr ?? 999));
     if (state.filter === "open") shown = shown.filter(g => attending(g) && !hasEntry(g));
     if (state.cat) shown = shown.filter(g => itemsOf(g).some(it => catsOf(it).includes(state.cat)));
@@ -652,7 +672,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       const isMe = g.id === state.me;
       const edit = state.canWrite ? `<button type="button" class="edit" data-edit="${esc(g.id)}" aria-label="${esc(g.name || "Eintrag")} bearbeiten">Bearbeiten</button>` : "<span></span>";
       return `<li class="g${isMe ? " me" : ""}${g.rsvp === "Nein" ? " declined" : ""}"><span class="nr">${nr}</span>
-        <div class="who"><span class="name">${esc(g.name || "Ohne Namen")}</span>${isMe ? `<span class="you">Das bist du</span>` : ""}<span class="pill ${rsvpCls}">${esc(g.rsvp || "Zusage offen")}</span></div>
+        <div class="who"><span class="name">${esc(g.name || "Ohne Namen")}</span>${isMe ? `<span class="you">Das bist du</span>` : ""}<span class="pill ${rsvpCls}">${esc(g.rsvp || "Zusage offen")}</span><span class="party-line">${partyLabel(g)}</span></div>
         <div class="items">${itemsHtml}</div>${edit}</li>`;
     }).join("");
   }
@@ -732,19 +752,19 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     const g = state.guests.find(x => x.id === b.dataset.who); if (!g) return;
     saveMe(g.id); hideDlg(whoDlg); render(); openEditor(g, pendingCat);
   });
-  $("who-new").addEventListener("click", () => { hideDlg(whoDlg); openEditor(null, pendingCat); });
+  $("who-new").addEventListener("click", () => { hideDlg(whoDlg); openEditor(null, pendingCat, true); });
   $("who-cancel").addEventListener("click", () => hideDlg(whoDlg));
 
   /* ---------- Editor ---------- */
   const dlg = $("editor");
   let draft = null;
   const blankItem = cats => ({ what: "", cats: cats || [], amount: "", veg: "", note: "" });
-  const fingerprint = g => g ? JSON.stringify({ n: g.name, r: g.rsvp, i: g.items, nr: g.nr }) : null;
+  const fingerprint = g => g ? JSON.stringify({ n: g.name, r: g.rsvp, i: g.items, nr: g.nr, a: g.additionalAdults, c: g.children }) : null;
 
-  function openEditor(guest, cat) {
+  function openEditor(guest, cat, identifyNew = false) {
     const isNew = !guest;
     draft = {
-      id: guest?.id || null, nr: guest?.nr ?? null, base: fingerprint(guest), revision: boardRevision,
+      identifyNew, id: guest?.id || null, nr: guest?.nr ?? null, base: fingerprint(guest), revision: boardRevision,
       items: (guest ? itemsOf(guest) : []).map(it => ({ what: it.what || "", cats: catsOf(it), amount: it.amount || "", veg: it.veg || "", note: it.note || "" })),
     };
     let focusIdx = 0;
@@ -754,17 +774,28 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       else { draft.items.push(blankItem([cat])); focusIdx = draft.items.length - 1; }
     }
     if (!draft.items.length) draft.items.push(blankItem());
-    $("ed-title").textContent = isNew ? "Ich bin dabei" : guest.name || "Eintrag";
-    $("ed-sub").textContent = isNew ? "Trag dein Kürzel, deine Zusage und dein Mitbringsel ein." : "Was bringst du zum Raclette-Buffet mit?";
+    $("ed-title").textContent = isNew ? "Mitglied hinzufügen" : `${guest.name || "Mitglied"} bearbeiten`;
+    $("ed-sub").textContent = "Name, Zusage und Begleitung bearbeiten. Mitbringsel kannst du auch später ergänzen.";
     $("ed-name").value = guest?.name || "";
     $("ed-rsvp").value = guest ? (guest.rsvp || "") : "Ja";
+    $("ed-adults").value = companionCount(guest?.additionalAdults);
+    $("ed-children").value = companionCount(guest?.children);
+    renderPartyPreview();
     $("ed-name-err").hidden = true; $("ed-err").hidden = true;
-    const del = $("ed-delete"); del.hidden = isNew; del.classList.remove("armed"); del.textContent = "Eintrag entfernen";
+    const del = $("ed-delete"); del.hidden = isNew; del.classList.remove("armed"); del.textContent = "Mitglied entfernen";
     $("ed-save").disabled = false;
     renderEditorItems();
     showDlg(dlg);
     setTimeout(() => (isNew ? $("ed-name") : $(`it-${focusIdx}-what`))?.focus(), 30);
   }
+  function renderPartyPreview() {
+    const a = Number($("ed-adults").value), c = Number($("ed-children").value);
+    $("ed-party").textContent = Number.isInteger(a) && Number.isInteger(c) && a >= 0 && c >= 0 && a <= 50 && c <= 50
+      ? `Mit dir zusammen: ${1+a+c} ${1+a+c === 1 ? "Person" : "Personen"} (${1+a} Erw., ${c} Kinder).` : "Bitte ganze Zahlen zwischen 0 und 50 eintragen.";
+  }
+  $("ed-adults").addEventListener("input", renderPartyPreview);
+  $("ed-children").addEventListener("input", renderPartyPreview);
+  $("add-member").addEventListener("click", () => openEditor(null, null));
   function closeEditor() { hideDlg(dlg); draft = null; }
 
   function renderEditorItems() {
@@ -831,6 +862,12 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     if (dup) { nameErr.textContent = `${dup.name} steht schon auf der Liste. Bearbeite bitte den vorhandenen Eintrag.`; nameErr.hidden = false; $("ed-name").focus(); return; }
     nameErr.hidden = true;
 
+    const additionalAdults = Number($("ed-adults").value), children = Number($("ed-children").value);
+    for (const id of ["ed-adults", "ed-children"]) {
+      const input = $(id), n = Number(input.value);
+      if (!input.value.trim() || !Number.isInteger(n) || n < 0 || n > 50) { formError("Bitte für Erwachsene und Kinder ganze Zahlen zwischen 0 und 50 eintragen."); input.focus(); return; }
+    }
+
     // Every item with content needs a category, otherwise the Raclette-Check cannot count it
     let firstBad = -1;
     draft.items.forEach((it, i) => {
@@ -852,26 +889,27 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       .map(it => ({ what: it.what.trim(), cats: it.cats.slice(), amount: it.amount.trim(), veg: it.veg, note: it.note.trim() }))
       .filter(it => it.cats.length);
     const nr = draft.nr ?? state.guests.reduce((m, g) => Math.max(m, Number(g.nr) || 0), 0) + 1;
-    const body = { nr, name, rsvp: $("ed-rsvp").value, items, updatedAt: new Date().toISOString() };
+    const body = { nr, name, rsvp: $("ed-rsvp").value, additionalAdults, children, items, updatedAt: new Date().toISOString() };
     const isNew = !draft.id;
     const id = draft.id || crypto.randomUUID();
+    const identifyNew = draft.identifyNew;
     const revision = draft.revision;
     const btn = $("ed-save"); btn.disabled = true;
     try {
       await state.db.saveGuest(id, body, revision);
-      if (isNew) saveMe(id);
+      if (isNew && identifyNew) saveMe(id);
       closeEditor(); render();
-      toast(isNew ? `Danke, ${name}! Du stehst auf der Liste.` : "Gespeichert.");
+      toast(isNew ? `${name} wurde hinzugefügt.` : "Gespeichert.");
     } catch (err) { btn.disabled = false; formError(writeError(err)); }
   });
 
   $("ed-delete").addEventListener("click", async () => {
     const del = $("ed-delete");
     if (!draft?.id || !state.db) return;
-    if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Wirklich entfernen?"; return; }
+    if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Mitglied samt Mitbringseln entfernen?"; return; }
     del.disabled = true;
     const id = draft.id;
-    try { await state.db.saveGuest(id, null, draft.revision); if (state.me === id) saveMe(null); closeEditor(); toast("Eintrag entfernt."); }
+    try { await state.db.saveGuest(id, null, draft.revision); if (state.me === id) saveMe(null); closeEditor(); toast("Mitglied entfernt."); }
     catch (err) { formError(writeError(err)); }
     finally { del.disabled = false; }
   });
