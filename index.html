@@ -1,0 +1,1029 @@
+<!doctype html><html lang="de"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>4 A Mojin Raclette-Buffet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Libre+Franklin:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap">
+<style>
+/* 4 A Mojin: 4am robotics (deep petrol, condensed DIN-style caps, arrow) meets mojin robotics
+   (sky blue, big translucent arcs, light italic Libre Franklin, "moving intelligence").
+   Layout: full-bleed hero band with arcs + string lights, then one column (max 1040px):
+   stats strip, Raclette-Check (what is covered, by whom), Mitbringliste (who brings what).
+   Deliberately dark-only, with snowfall and candle-gold lights as the Christmas touch. */
+:root{
+  color-scheme: dark;
+  --bg:#061314;
+  --surface:#0b1c1e;
+  --surface-2:#112729;
+  --line:rgba(214,238,238,.08);
+  --line-strong:rgba(214,238,238,.17);
+  --fg:#e6efee;
+  --muted:#8ea5a5;
+  --faint:#5a7172;
+  --petrol:#00676b;          /* 4am */
+  --petrol-bright:#22a6a0;
+  --sky:#009ee3;             /* mojin */
+  --sky-ink:#00141e;
+  --sky-soft:rgba(0,158,227,.14);
+  --gold:#f2b84b;            /* candle / melted cheese */
+  --ok:#4fc08a;   --ok-bg:rgba(79,192,138,.13);
+  --low:#f08c4b;  --low-bg:rgba(240,140,75,.14);
+  --open:#6cc4f0; --open-bg:rgba(108,196,240,.13);
+  --miss:#ec5a6e; --miss-bg:rgba(236,90,110,.14);
+  --bulb-red:#ff5a5f; --bulb-teal:#3fd0c4; --bulb-gold:#ffc85a; --bulb-blue:#4fbfff;
+  --font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.inner{
+  position:relative;max-width:1040px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.caps{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+
+/* ---------- Hero band ---------- */
+.hero-band{
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg, #0a2a2c 0%, #071a1c 55%, var(--bg) 100%);
+  margin-top:calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top:env(safe-area-inset-top, 0px);
+  border-bottom:1px solid var(--line);
+}
+.arcs{position:absolute;inset:0;pointer-events:none}
+.arcs i{position:absolute;border-radius:50%}
+.arcs i:nth-child(1){width:900px;height:900px;right:-360px;top:-520px;background:rgba(0,158,227,.10)}
+.arcs i:nth-child(2){width:640px;height:640px;right:-120px;top:-360px;background:rgba(0,158,227,.08)}
+.arcs i:nth-child(3){width:1100px;height:1100px;left:-700px;bottom:-900px;background:rgba(0,103,107,.22)}
+.lights{display:block;width:100%;height:54px;position:relative}
+.lights .wire{fill:none;stroke:#2b4547;stroke-width:1.5}
+.lights .cap{fill:#33504f}
+.lights .bulb{animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:end;padding-block:6px 36px;position:relative}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--petrol-bright);font-size:15px}
+.eyebrow svg{width:22px;height:14px;flex:none}
+h1{
+  font-family:var(--font-display);font-weight:800;text-transform:uppercase;
+  font-size:clamp(64px, 14vw, 148px);line-height:.84;letter-spacing:-.01em;margin:12px 0 4px;
+}
+h1 .a{color:var(--sky);font-weight:300;font-style:italic;font-family:var(--font-body);letter-spacing:-.04em;font-size:.8em;margin-inline:.04em}
+.claim{font-style:italic;font-weight:300;color:var(--sky);font-size:clamp(20px,3.2vw,30px);letter-spacing:.02em;margin:0}
+.claim span{color:var(--muted)}
+.origin{margin:14px 0 0;color:var(--muted);font-size:13.5px;max-width:58ch}
+.origin b{color:var(--fg);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin:22px 0 0;padding:0;list-style:none}
+.facts li{display:flex;flex-direction:column;gap:0}
+.facts .k{font-family:var(--font-display);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.facts b{font-weight:500;font-size:16px}
+.countdown{text-align:right;border-left:1px solid var(--line-strong);padding-left:28px;min-width:0}
+.countdown .num{font-family:var(--font-display);font-weight:700;font-size:clamp(64px,11vw,112px);line-height:.85;font-variant-numeric:tabular-nums}
+.countdown .unit{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.14em;font-weight:600;color:var(--gold);margin-top:6px}
+.countdown .sub{color:var(--muted);font-size:13px}
+
+main.inner{display:flex;flex-direction:column;gap:28px;padding-block:28px 64px;z-index:1}
+
+/* ---------- Stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.stat{padding:16px 20px 18px;display:flex;flex-direction:column;gap:0;min-width:0}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat .v{font-family:var(--font-display);font-weight:700;font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:13px}
+.stat.warn .v{color:var(--low)}
+.stat .bar{height:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--sky);transition:width .5s ease}
+
+/* ---------- Panels ---------- */
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+h2{font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:30px;line-height:1;margin:0}
+h2 .arrow{color:var(--petrol-bright)}
+.panel-head p{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:62ch}
+.tally{font-family:var(--font-display);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;font-weight:500}
+.tally b{color:var(--fg);font-weight:700;font-size:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 22px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+
+/* Raclette-Check rows */
+.check{list-style:none;margin:0;padding:0}
+.crow{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.25fr) 112px 128px;gap:8px 18px;align-items:center;
+  padding:14px 22px;border-bottom:1px solid var(--line);position:relative;
+}
+.crow:last-child{border-bottom:0}
+.crow::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;background:var(--stripe,transparent)}
+.crow.ok{--stripe:var(--ok)} .crow.low{--stripe:var(--low)} .crow.open{--stripe:var(--open)} .crow.miss{--stripe:var(--miss)}
+.crow.active{background:var(--sky-soft)}
+.c-main{min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.cname{background:none;border:0;padding:0;font-weight:600;font-size:15.5px;text-align:left;color:var(--fg)}
+.cname:hover{color:var(--sky)}
+.cwho{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.cwho b{color:var(--fg);font-weight:500}
+.cex{font-size:12.5px;color:var(--faint)}
+.c-need{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px;color:var(--muted)}
+.c-need b{color:var(--fg);font-weight:600}
+.meter{height:5px;background:var(--line);overflow:hidden;border-radius:3px}
+.meter i{display:block;height:100%;background:var(--stripe,var(--muted));border-radius:3px;transition:width .5s ease}
+.c-have{font-size:12px;color:var(--faint)}
+.pill{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--line);color:var(--muted)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.low{background:var(--low-bg);color:var(--low)}
+.pill.open{background:var(--open-bg);color:var(--open)}
+.pill.miss{background:var(--miss-bg);color:var(--miss)}
+.pill.none{background:transparent;color:var(--faint);border:1px dashed var(--line-strong)}
+.pill.none::before{display:none}
+.claim-btn{
+  justify-self:end;background:transparent;border:1px solid var(--line-strong);color:var(--fg);
+  border-radius:var(--r);padding:6px 12px;font-size:13px;white-space:nowrap;
+}
+.claim-btn:hover{border-color:var(--sky);color:var(--sky)}
+.crow.miss .claim-btn,.crow.low .claim-btn{border-color:rgba(0,158,227,.55);color:var(--sky)}
+
+/* Toolbar */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r);padding:3px;gap:2px}
+.seg button{background:none;border:0;border-radius:4px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--fg)}
+.seg .n{font-family:var(--font-display);font-weight:600;color:var(--faint);margin-left:5px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:var(--r);padding:8px 16px;font-size:14px;font-weight:600;border:1px solid transparent;transition:transform .1s, background .15s, border-color .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--sky);color:var(--sky-ink)}
+.btn.primary:hover{background:#25b0ef}
+.btn.ghost{background:transparent;border-color:var(--line-strong);color:var(--fg)}
+.btn.ghost:hover{border-color:var(--muted)}
+.btn.danger{background:transparent;border-color:rgba(236,90,110,.45);color:var(--miss)}
+.btn.danger.armed{background:var(--miss);color:#1a0508;border-color:var(--miss)}
+.btn[disabled]{opacity:.5;cursor:default}
+.me-line{font-size:13px;color:var(--muted)}
+.me-line b{color:var(--fg);font-weight:600}
+.me-line button{background:none;border:0;color:var(--sky);padding:0 2px;font-size:13px}
+.note-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.note-bar.filter{background:var(--sky-soft);color:var(--fg)}
+.note-bar button{background:none;border:0;color:var(--sky);font-weight:600;padding:2px 4px}
+
+/* Guest list */
+.guests{list-style:none;margin:0;padding:0}
+.g{display:grid;grid-template-columns:30px minmax(0,150px) minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 22px;border-bottom:1px solid var(--line)}
+.g:last-child{border-bottom:0}
+.g.me{background:linear-gradient(90deg, rgba(0,158,227,.08), transparent 60%)}
+.g.declined{opacity:.55}
+.g .nr{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--faint);padding-top:2px;font-variant-numeric:tabular-nums}
+.who{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.who .name{font-family:var(--font-display);font-weight:700;font-size:24px;letter-spacing:.04em;line-height:1;overflow-wrap:anywhere}
+.who .you{font-size:11px;font-family:var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:600}
+.items{display:flex;flex-direction:column;gap:10px;min-width:0}
+.item .what{font-weight:500;overflow-wrap:anywhere}
+.item .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.chip{font-size:11.5px;padding:2px 8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--fg)}
+.veg{display:inline-flex;align-items:center;gap:4px;color:var(--ok)}
+.veg svg{width:13px;height:13px}
+.inote{color:var(--faint);font-style:italic}
+.empty-items{color:var(--faint);font-size:13.5px;padding-top:2px}
+.edit{background:none;border:1px solid var(--line-strong);border-radius:var(--r);padding:5px 12px;font-size:12.5px;color:var(--muted)}
+.edit:hover{color:var(--fg);border-color:var(--muted)}
+.list-state{padding:34px 22px;color:var(--muted);text-align:center}
+.list-state b{display:block;color:var(--fg);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.05em;font-size:20px;margin-bottom:4px;font-weight:700}
+
+footer{color:var(--faint);font-size:12.5px;max-width:72ch;line-height:1.6}
+
+/* ---------- Dialogs ---------- */
+dialog{width:min(640px, calc(100vw - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--line-strong);border-radius:10px;padding:0;background:var(--surface);color:var(--fg);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.dlg-head{padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-family:var(--font-display);font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin:0;line-height:1}
+.dlg-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.dlg-body{padding:18px 22px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.dlg-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dlg-foot .sp{flex:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 120px;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl{font-family:var(--font-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field input,.field select{background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);padding:9px 12px;width:100%;min-width:0}
+.field input::placeholder{color:var(--faint)}
+.field input:focus,.field select:focus{border-color:var(--sky);outline:none}
+.err{color:var(--miss);font-size:12.5px}
+.ed-item{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;background:rgba(6,19,20,.6)}
+.ed-item.bad{border-color:rgba(236,90,110,.6)}
+.ed-item-head{display:flex;justify-content:space-between;align-items:center}
+.ed-item-head .lbl{color:var(--sky)}
+.rm{background:none;border:0;color:var(--faint);font-size:12.5px;padding:2px 4px}
+.rm:hover{color:var(--miss)}
+.catpick{display:flex;flex-wrap:wrap;gap:6px}
+.catpick button{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--muted)}
+.catpick button[aria-pressed="true"]{background:var(--sky-soft);border-color:var(--sky);color:var(--sky)}
+.add-item{align-self:flex-start}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.who-grid button{background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);padding:10px 8px;font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:.05em;overflow-wrap:anywhere}
+.who-grid button:hover{border-color:var(--sky);color:var(--sky)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(20px);background:var(--surface-2);border:1px solid var(--line-strong);color:var(--fg);padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Bedarf editor */
+.head-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#needs-dlg{width:min(780px, calc(100vw - 24px))}
+.needs-list{display:flex;flex-direction:column;gap:10px}
+.need-row{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;background:rgba(6,19,20,.6)}
+.need-row.bad{border-color:rgba(236,90,110,.6)}
+.nr1{display:grid;grid-template-columns:minmax(0,1fr) 190px 96px 110px;gap:10px;align-items:end}
+.nr2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.need-acts{display:flex;gap:4px}
+.need-acts button{background:transparent;border:1px solid var(--line-strong);border-radius:var(--r);padding:8px 10px;font-size:13px;color:var(--muted);line-height:1}
+.need-acts button:hover{color:var(--fg);border-color:var(--muted)}
+.need-acts button.armed{background:var(--miss);border-color:var(--miss);color:#1a0508}
+.need-acts button[disabled]{opacity:.35;cursor:default}
+.field input[disabled]{opacity:.4}
+.need-hint{font-size:12.5px;color:var(--muted)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:820px){
+  .crow{grid-template-columns:minmax(0,1fr) auto;padding:14px 18px}
+  .crow .c-main{grid-column:1}
+  .crow .pill{grid-column:2;grid-row:1;justify-self:end}
+  .crow .c-need{grid-column:1 / -1}
+  .crow .claim-btn{grid-column:1 / -1;justify-self:start}
+}
+@media (max-width:700px){
+  .hero{grid-template-columns:1fr}
+  .countdown{text-align:left;border-left:0;border-top:1px solid var(--line-strong);padding:16px 0 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .g{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:16px 18px}
+  .g .nr{display:none}
+  .g .items{grid-column:1 / -1;grid-row:2}
+  .panel-head{padding:18px 18px 14px}
+  .note-bar,.legend{padding-inline:18px}
+  .row2,.row3{grid-template-columns:1fr}
+  .nr1{grid-template-columns:1fr 1fr}
+  .nr1 .field:first-child{grid-column:1 / -1}
+  .head-actions{align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  .lights .bulb{animation:none}
+  .stat .bar i,.meter i,.toast{transition:none}
+}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="hero-band">
+  <div class="arcs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <svg class="lights" id="lights" viewBox="0 0 1040 54" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="inner">
+    <div class="hero">
+      <div>
+        <div class="eyebrow caps">
+          <svg viewBox="0 0 22 14" fill="none" aria-hidden="true"><path d="M1 7h18M13 1l6 6-6 6" stroke="currentColor" stroke-width="2"/></svg>
+          Transforming Christmas
+        </div>
+        <h1>4 <span class="a">A</span> Mojin</h1>
+        <p class="claim">moving raclette <span>· Weihnachtsfeier 2026</span></p>
+        <p class="origin"><b>4am</b> robotics × <b>mojin</b> robotics: aus 4amojin wird 4 A Mojin. Wir feiern zusammen und jeder bringt etwas zum Raclette-Buffet mit.</p>
+        <ul class="facts">
+          <li><span class="k">Datum</span><b>Freitag, 11. Dezember 2026</b></li>
+          <li><span class="k">Beginn</span><b>17:00</b></li>
+          <li><span class="k">Ort</span><b>Leinfelden</b></li>
+        </ul>
+      </div>
+      <div class="countdown" id="countdown" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<main class="inner">
+  <section class="stats" aria-label="Stand der Mitbringliste">
+    <div class="stat"><span class="v" id="s-yes">–</span><span class="l">Zusagen</span></div>
+    <div class="stat"><span class="v" id="s-maybe">–</span><span class="l">unter Vorbehalt</span></div>
+    <div class="stat"><span class="v" id="s-total">–</span><span class="l">Gäste gesamt</span></div>
+    <div class="stat" id="s-open-wrap"><span class="v" id="s-open">–</span><span class="l">Gäste ohne Eintrag</span><span class="bar"><i id="s-bar" style="width:0%"></i></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-check">
+    <div class="panel-head">
+      <div>
+        <h2 id="h-check"><span class="arrow">→</span> Raclette-Check</h2>
+        <p>Was ist abgedeckt, was fehlt noch? Der Bedarf rechnet mit allen Gästen inklusive Zusagen unter Vorbehalt. Mengen in g oder kg werden mitgezählt.</p>
+      </div>
+      <div class="head-actions">
+        <span class="tally" id="check-tally"></span>
+        <button type="button" class="btn ghost" id="edit-needs" hidden>Bedarf bearbeiten</button>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span class="pill ok">abgedeckt</span><span class="pill open">Menge offen</span><span class="pill low">zu wenig</span><span class="pill miss">fehlt noch</span>
+    </div>
+    <ul class="check" id="check"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="h-list">
+    <div class="panel-head">
+      <div>
+        <h2 id="h-list"><span class="arrow">→</span> Mitbringliste</h2>
+        <p>Wer bringt was? Trag dich ein oder ergänze dein Mitbringsel. Alle sehen Änderungen sofort.</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Filter">
+          <button type="button" id="f-all" aria-pressed="true">Alle<span class="n" id="n-all"></span></button>
+          <button type="button" id="f-open" aria-pressed="false">Ohne Eintrag<span class="n" id="n-open"></span></button>
+        </div>
+        <button type="button" class="btn primary" id="my-entry" hidden>Mein Eintrag</button>
+      </div>
+    </div>
+    <div id="list-notes"></div>
+    <ul class="guests" id="guests">
+      <li class="list-state"><b>Mitbringliste wird geladen …</b>Gleich siehst du, wer was mitbringt.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Gästeliste aus der Nuudel-Umfrage „4amojin Xmas Party“ (Fr 11.12.2026, alle mit Ja oder unter Vorbehalt, Stand 02.12.2026).
+    Die Richtwerte im Raclette-Check sind Faustregeln und lassen sich über „Bedarf bearbeiten“ anpassen.
+  </footer>
+</main>
+
+<dialog id="who" aria-labelledby="who-title">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h3 id="who-title">Wer bist du?</h3>
+      <p id="who-sub">Wähl dein Kürzel. Die Seite merkt es sich auf diesem Gerät.</p>
+    </div>
+    <div class="dlg-body">
+      <div class="who-grid" id="who-grid"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" id="who-new">Ich stehe noch nicht auf der Liste</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" id="who-cancel">Abbrechen</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="editor" aria-labelledby="ed-title">
+  <form class="dlg" id="ed-form" novalidate>
+    <div class="dlg-head">
+      <h3 id="ed-title">Eintrag bearbeiten</h3>
+      <p id="ed-sub">Was bringst du zum Raclette-Buffet mit?</p>
+    </div>
+    <div class="dlg-body">
+      <div class="row2">
+        <div class="field">
+          <label for="ed-name">Name / Kürzel</label>
+          <input id="ed-name" maxlength="40" autocomplete="off" placeholder="z. B. ABC">
+          <span class="err" id="ed-name-err" hidden></span>
+        </div>
+        <div class="field">
+          <label for="ed-rsvp">Zusage Fr 11.12.</label>
+          <select id="ed-rsvp">
+            <option value="Ja">Ja</option>
+            <option value="Unter Vorbehalt">Unter Vorbehalt</option>
+            <option value="Nein">Nein</option>
+            <option value="">Noch offen</option>
+          </select>
+        </div>
+      </div>
+      <div id="ed-items" style="display:flex;flex-direction:column;gap:12px"></div>
+      <button type="button" class="btn ghost add-item" id="ed-add-item">+ Noch etwas mitbringen</button>
+      <span class="err" id="ed-err" hidden></span>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger" id="ed-delete" hidden>Eintrag entfernen</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" id="ed-cancel">Abbrechen</button>
+      <button type="submit" class="btn primary" id="ed-save">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="needs-dlg" aria-labelledby="nd-title">
+  <form class="dlg" id="nd-form" novalidate>
+    <div class="dlg-head">
+      <h3 id="nd-title">Bedarf bearbeiten</h3>
+      <p>Kategorien und Richtwerte für den Raclette-Check. Der Bedarf rechnet automatisch mit der Zahl der Gäste.</p>
+    </div>
+    <div class="dlg-body">
+      <div class="needs-list" id="nd-list"></div>
+      <button type="button" class="btn ghost add-item" id="nd-add">+ Kategorie hinzufügen</button>
+      <span class="err" id="nd-err" hidden></span>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" id="nd-reset">Richtwerte aus dem Sheet</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" id="nd-cancel">Abbrechen</button>
+      <button type="submit" class="btn primary" id="nd-save">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Party config (from the sheet) ---------- */
+  const PARTY_START = new Date(2026, 11, 11, 17, 0, 0);
+  // Richtwerte aus dem Sheet. Live-Werte kommen aus der Datenbank (Sammlung "needs"),
+  // diese Liste gilt nur, solange dort noch nichts gespeichert ist.
+  // mode: perPerson (g pro Person) | perDevice (Personen pro Gerät) | fixed (feste Anzahl) | free (nach Gefühl)
+  // key: dauerhafte Kennung, auf die Mitbringsel verweisen; label darf sich ändern.
+  const DEFAULT_NEEDS = [
+    { key: "Raclette-Gerät", label: "Raclette-Gerät", ex: "Gerät mit Pfännchen, Verlängerungskabel", mode: "perDevice", value: 8 },
+    { key: "Käse", label: "Käse", ex: "Raclette-Käse natur, Kräuter, Pfeffer, Ziege", mode: "perPerson", value: 300 },
+    { key: "Kartoffeln", label: "Kartoffeln", ex: "festkochende Pellkartoffeln, schon gekocht", mode: "perPerson", value: 250 },
+    { key: "Fleisch, Wurst & Fisch", label: "Fleisch, Wurst & Fisch", ex: "Schinken, Salami, Hähnchenstreifen, Lachs", mode: "perPerson", value: 100 },
+    { key: "Gemüse & Pilze", label: "Gemüse & Pilze", ex: "Paprika, Champignons, Zucchini, Mais, Tomaten", mode: "perPerson", value: 150 },
+    { key: "Eingelegtes", label: "Eingelegtes", ex: "Cornichons, Silberzwiebeln, Maiskölbchen", mode: "free" },
+    { key: "Brot & Baguette", label: "Brot & Baguette", ex: "Baguette, Laugengebäck", mode: "free" },
+    { key: "Saucen & Dips", label: "Saucen & Dips", ex: "Kräuterquark, Knoblauchdip, Cocktailsauce", mode: "free" },
+    { key: "Obst & Dessert", label: "Obst & Dessert", ex: "Ananas, Birnen, Schokolade fürs Pfännchen", mode: "free" },
+    { key: "Getränke", label: "Getränke", ex: "Glühwein, Kinderpunsch, Saft, Wasser", mode: "free" },
+    { key: "Sonstiges", label: "Sonstiges", ex: "Deko, Servietten, Spieße, Gewürze", mode: "free" },
+  ].map((n, i) => ({ ...n, order: i, value: n.value ?? null, unit: "" }));
+  const MODES = {
+    perPerson: { label: "Gramm pro Person", valueLabel: "g p. P." },
+    perDevice: { label: "Personen pro Gerät", valueLabel: "Pers./Gerät" },
+    fixed: { label: "Feste Anzahl", valueLabel: "Anzahl" },
+    free: { label: "Nach Gefühl", valueLabel: "–" },
+  };
+  const STATUS_LABEL = { ok: "abgedeckt", open: "Menge offen", low: "zu wenig", miss: "fehlt noch" };
+  const ME_KEY = "4amotion-raclette-me";
+
+  const nf = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmtG = g => g >= 1000 ? `${nf.format(g / 1000)} kg` : `${nf.format(Math.round(g))} g`;
+
+  const state = { guests: [], needs: [], status: "loading", canWrite: true, filter: "all", cat: null, db: null, me: null };
+  try { state.me = localStorage.getItem(ME_KEY); } catch (_) {}
+  const saveMe = id => { state.me = id; try { id ? localStorage.setItem(ME_KEY, id) : localStorage.removeItem(ME_KEY); } catch (_) {} };
+
+  /* ---------- Data logic ---------- */
+  const attending = g => g.rsvp === "Ja" || g.rsvp === "Unter Vorbehalt";
+  const itemsOf = g => (Array.isArray(g.items) ? g.items : []).filter(it => it && (String(it.what || "").trim() || (Array.isArray(it.cats) && it.cats.length)));
+  const hasEntry = g => itemsOf(g).length > 0;
+  // Kategorien: aus der Datenbank, sonst die Richtwerte aus dem Sheet
+  const cats = () => (state.needs.length ? state.needs : DEFAULT_NEEDS).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const catByKey = key => cats().find(c => c.key === key) || null;
+  const labelOf = key => catByKey(key)?.label || key;
+  const catsOf = it => { const keys = new Set(cats().map(c => c.key)); return (Array.isArray(it.cats) ? it.cats : []).filter(c => keys.has(c)); };
+  const ruleText = c => {
+    const v = Number(c.value) || 0;
+    if (c.mode === "perPerson") return `${nf.format(v)} g p. P.`;
+    if (c.mode === "perDevice") return `1 pro ${nf.format(v)} Pers.`;
+    if (c.mode === "fixed") return `fest ${nf.format(v)} ${c.unit || "Stück"}`;
+    return "";
+  };
+  const meGuest = () => state.guests.find(g => g.id === state.me) || null;
+
+  // "2kg", "ca. 600 g", "1,5 kg" -> grams; null when no weight is given
+  function parseGrams(s) {
+    const m = String(s || "").match(/(\d+(?:[.,]\d+)?)\s*(kg|kilo|g|gramm)\b/i);
+    if (!m) return null;
+    const n = parseFloat(m[1].replace(",", "."));
+    return /^k/i.test(m[2]) ? n * 1000 : n;
+  }
+  const saysEnough = s => /ausreichend|genug|reichlich|für alle/i.test(String(s || ""));
+  const deviceUnits = it => { const m = String(it.amount || "").match(/\d+/); return m ? Math.max(1, parseInt(m[0], 10)) : 1; };
+
+  function computeCheck(guestCount) {
+    return cats().map(c => {
+      const entries = [];
+      state.guests.forEach(g => itemsOf(g).forEach(it => { if (catsOf(it).includes(c.key)) entries.push({ g, it }); }));
+      const names = [...new Set(entries.map(e => e.g.name || "?"))];
+      const r = { c, entries, names, have: entries.length };
+      const v = Number(c.value) || 0;
+      if ((c.mode === "perDevice" || c.mode === "fixed") && v > 0) {
+        const unit = c.mode === "perDevice" ? (n => n === 1 ? "Gerät" : "Geräte") : (() => c.unit || "Stück");
+        r.n = c.mode === "perDevice" ? Math.max(1, Math.ceil(guestCount / v)) : Math.ceil(v);
+        r.units = entries.reduce((s, e) => s + deviceUnits(e.it), 0);
+        r.status = r.units === 0 ? "miss" : r.units < r.n ? "low" : "ok";
+        r.pct = Math.min(100, (r.units / r.n) * 100);
+        r.needTxt = `${r.n} ${unit(r.n)}`;
+        r.haveTxt = `${r.units} von ${r.n} ${c.mode === "perDevice" ? (r.n === 1 ? "Gerät" : "Geräten") : unit(r.n)} zugesagt`;
+      } else if (c.mode === "perPerson" && v > 0) {
+        r.need = v * guestCount;
+        r.grams = 0; r.unknown = 0; r.enough = false;
+        entries.forEach(({ it }) => {
+          // An item tagged with several categories (e.g. "Kartoffeln, Quark, Eingelegtes") gets no grams credited to each
+          const g = catsOf(it).length === 1 ? parseGrams(it.amount) : null;
+          if (saysEnough(it.amount)) r.enough = true;
+          else if (g != null) r.grams += g;
+          else r.unknown++;
+        });
+        if (!r.have) r.status = "miss";
+        else if (r.enough || r.grams >= r.need) r.status = "ok";
+        else if (r.unknown) r.status = "open";
+        else r.status = "low";
+        r.pct = r.status === "ok" ? 100 : Math.min(100, (r.grams / Math.max(1, r.need)) * 100);
+        r.needTxt = fmtG(r.need);
+        const parts = [];
+        if (r.grams) parts.push(`${fmtG(r.grams)} eingetragen`);
+        if (r.enough) parts.push("„ausreichend“ zugesagt");
+        if (r.unknown) parts.push(`${r.unknown}× ohne Mengenangabe`);
+        r.haveTxt = parts.join(" · ") || "noch nichts eingetragen";
+      } else {
+        r.status = r.have ? "ok" : "miss";
+        r.pct = null;
+        r.needTxt = "nach Gefühl";
+        r.haveTxt = r.have ? `${r.have} ${r.have === 1 ? "Eintrag" : "Einträge"}` : "noch nichts eingetragen";
+      }
+      return r;
+    });
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    const loaded = state.status === "ready" || (state.guests.length && state.status === "slow");
+    const att = state.guests.filter(attending);
+    const yes = state.guests.filter(g => g.rsvp === "Ja").length;
+    const maybe = state.guests.filter(g => g.rsvp === "Unter Vorbehalt").length;
+    const open = att.filter(g => !hasEntry(g)).length;
+
+    $("s-yes").textContent = loaded ? yes : "–";
+    $("s-maybe").textContent = loaded ? maybe : "–";
+    $("s-total").textContent = loaded ? att.length : "–";
+    $("s-open").textContent = loaded ? open : "–";
+    $("s-open-wrap").classList.toggle("warn", loaded && open > 0);
+    $("s-bar").style.width = loaded && att.length ? `${Math.round(((att.length - open) / att.length) * 100)}%` : "0%";
+
+    // Raclette-Check
+    const rows = computeCheck(att.length);
+    const covered = rows.filter(r => r.status === "ok").length;
+    $("check-tally").innerHTML = loaded ? `<b>${covered}</b> von ${rows.length} abgedeckt` : "";
+    const canClaim = state.canWrite && state.db && loaded;
+    $("check").innerHTML = rows.map(r => {
+      const who = loaded && r.names.length
+        ? `<span class="cwho">bringt: <b>${r.names.map(esc).join(", ")}</b></span>`
+        : (r.c.ex ? `<span class="cex">z. B. ${esc(r.c.ex)}</span>` : "");
+      const meter = loaded && r.pct != null ? `<span class="meter"><i style="width:${r.pct.toFixed(0)}%"></i></span>` : "";
+      const rule = ruleText(r.c);
+      return `<li class="crow ${loaded ? r.status : ""}${state.cat === r.c.key ? " active" : ""}">
+        <div class="c-main"><button type="button" class="cname" data-cat="${esc(r.c.key)}" aria-pressed="${state.cat === r.c.key}" title="Nur diese Kategorie in der Mitbringliste zeigen">${esc(r.c.label)}</button>${who}</div>
+        <div class="c-need"><span>${rule ? esc(rule) + " · " : ""}Bedarf <b>${loaded ? esc(r.needTxt) : "–"}</b></span>${meter}${loaded ? `<span class="c-have">${esc(r.haveTxt)}</span>` : ""}</div>
+        ${loaded ? `<span class="pill ${r.status}">${STATUS_LABEL[r.status]}</span>` : `<span class="pill none">…</span>`}
+        ${canClaim ? `<button type="button" class="claim-btn" data-claim="${esc(r.c.key)}">Ich bring's mit</button>` : "<span></span>"}
+      </li>`;
+    }).join("");
+
+    // Toolbar
+    $("n-all").textContent = loaded ? state.guests.length : "";
+    $("n-open").textContent = loaded ? open : "";
+    $("f-all").setAttribute("aria-pressed", state.filter === "all");
+    $("f-open").setAttribute("aria-pressed", state.filter === "open");
+    const me = meGuest();
+    const myBtn = $("my-entry");
+    myBtn.hidden = !canClaim;
+    myBtn.textContent = me ? `Mein Eintrag (${me.name})` : "Eintragen";
+    $("edit-needs").hidden = !canClaim;
+
+    // Notes above the list
+    let notes = "";
+    if (me && canClaim) notes += `<div class="note-bar"><span class="me-line">Du bist <b>${esc(me.name)}</b> auf diesem Gerät.</span><span class="me-line"><button type="button" id="forget-me">Nicht du?</button></span></div>`;
+    if (state.cat) notes += `<div class="note-bar filter"><span>Nur Einträge mit Kategorie <b>${esc(labelOf(state.cat))}</b></span><button type="button" id="clear-cat">Filter aufheben</button></div>`;
+    if (!state.canWrite && state.db) notes += `<div class="note-bar">Du kannst die Liste ansehen, aber nicht bearbeiten. Frag die Person, die sie geteilt hat, nach Bearbeitungsrechten.</div>`;
+    if (state.status === "slow" && state.guests.length) notes += `<div class="note-bar">Die Liste ist gerade nicht erreichbar. Was du siehst, ist eventuell nicht aktuell.</div>`;
+    $("list-notes").innerHTML = notes;
+
+    // Guest list
+    const list = $("guests");
+    if (state.status === "unavailable") { list.innerHTML = `<li class="list-state"><b>Liste nicht verfügbar</b>Die gemeinsame Mitbringliste ist hier noch nicht angebunden. Einträge können derzeit weder geladen noch gespeichert werden. Die bisherige Datenbank ist nur innerhalb von Claude verfügbar.</li>`; return; }
+    if (state.status === "error") { list.innerHTML = `<li class="list-state"><b>Liste konnte nicht geladen werden</b>Lade die Seite neu, um es noch einmal zu versuchen.</li>`; return; }
+    if (!loaded) {
+      list.innerHTML = state.status === "slow"
+        ? `<li class="list-state"><b>Liste gerade nicht erreichbar</b>Prüf deine Verbindung. Die Seite versucht es weiter.</li>`
+        : `<li class="list-state"><b>Mitbringliste wird geladen …</b>Gleich siehst du, wer was mitbringt.</li>`;
+      return;
+    }
+    if (!state.guests.length) { list.innerHTML = `<li class="list-state"><b>Noch niemand eingetragen</b>Tipp auf „Eintragen“, um den ersten Eintrag anzulegen.</li>`; return; }
+    let shown = state.guests.slice().sort((a, b) => (a.nr ?? 999) - (b.nr ?? 999));
+    if (state.filter === "open") shown = shown.filter(g => attending(g) && !hasEntry(g));
+    if (state.cat) shown = shown.filter(g => itemsOf(g).some(it => catsOf(it).includes(state.cat)));
+    if (!shown.length) {
+      list.innerHTML = `<li class="list-state"><b>Keine Treffer</b>${state.filter === "open" && !state.cat ? "Alle Gäste haben schon etwas eingetragen." : "Für diese Auswahl gibt es noch keinen Eintrag."}</li>`;
+      return;
+    }
+    list.innerHTML = shown.map(g => {
+      const rsvpCls = g.rsvp === "Ja" ? "ok" : g.rsvp === "Unter Vorbehalt" ? "low" : g.rsvp === "Nein" ? "miss" : "none";
+      const items = itemsOf(g);
+      const itemsHtml = items.length ? items.map(it => {
+        const keys = catsOf(it);
+        const chips = keys.length ? keys.map(k => `<span class="chip">${esc(labelOf(k))}</span>`).join("") : `<span class="chip">ohne Kategorie</span>`;
+        const amount = String(it.amount || "").trim() ? `<span>${esc(it.amount)}</span>` : "";
+        const veg = it.veg === "ja" ? `<span class="veg"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13c0-6 4-10 10-10 0 6-4 10-10 10Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 13 9 7" stroke="currentColor" stroke-width="1.5"/></svg>vegetarisch</span>` : "";
+        const note = String(it.note || "").trim() ? `<span class="inote">${esc(it.note)}</span>` : "";
+        const what = String(it.what || "").trim() || keys.map(labelOf).join(", ");
+        return `<div class="item"><div class="what">${esc(what)}</div><div class="meta">${chips}${amount}${veg}${note}</div></div>`;
+      }).join("") : `<div class="empty-items">${attending(g) ? "Noch kein Eintrag" : g.rsvp === "Nein" ? "Kommt nicht" : "–"}</div>`;
+      const nr = g.nr != null ? String(g.nr).padStart(2, "0") : "";
+      const isMe = g.id === state.me;
+      const edit = state.canWrite ? `<button type="button" class="edit" data-edit="${esc(g.id)}" aria-label="${esc(g.name || "Eintrag")} bearbeiten">Bearbeiten</button>` : "<span></span>";
+      return `<li class="g${isMe ? " me" : ""}${g.rsvp === "Nein" ? " declined" : ""}"><span class="nr">${nr}</span>
+        <div class="who"><span class="name">${esc(g.name || "Ohne Namen")}</span>${isMe ? `<span class="you">Das bist du</span>` : ""}<span class="pill ${rsvpCls}">${esc(g.rsvp || "Zusage offen")}</span></div>
+        <div class="items">${itemsHtml}</div>${edit}</li>`;
+    }).join("");
+  }
+
+  /* ---------- Countdown ---------- */
+  function renderCountdown() {
+    const now = new Date();
+    const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.round((sod(PARTY_START) - sod(now)) / 86400000);
+    let num, unit, sub;
+    if (days > 1) { num = days; unit = "Tage"; sub = "bis die Pfännchen glühen"; }
+    else if (days === 1) { num = "1"; unit = "Tag"; sub = "Morgen ab 17:00"; }
+    else if (days === 0) {
+      const h = Math.ceil((PARTY_START - now) / 3600000);
+      if (h > 0) { num = h; unit = h === 1 ? "Stunde" : "Stunden"; sub = "Heute ab 17:00"; }
+      else { num = "Jetzt"; unit = "geht's los"; sub = "Die Feier läuft"; }
+    } else { num = "Danke"; unit = "fürs Mitfeiern"; sub = "Frohe Weihnachten"; }
+    $("countdown").innerHTML = `<div class="num">${esc(num)}</div><div><div class="unit">${esc(unit)}</div><div class="sub">${esc(sub)}</div></div>`;
+  }
+
+  /* ---------- String lights ---------- */
+  function drawLights() {
+    const W = 1040, n = 26, swags = 3, sag = 20;
+    const colors = ["var(--bulb-gold)", "var(--bulb-teal)", "var(--bulb-red)", "var(--bulb-blue)"];
+    const yAt = x => { const t = (x / W) * swags, f = t - Math.floor(t); return 6 + sag * 4 * f * (1 - f); };
+    let path = "M0 6";
+    for (let s = 0; s < swags; s++) { const x0 = (W / swags) * s, x1 = (W / swags) * (s + 1); path += ` Q ${(x0 + x1) / 2} ${6 + sag * 2} ${x1} 6`; }
+    let out = `<defs><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path class="wire" d="${path}"/>`;
+    for (let i = 0; i < n; i++) {
+      const x = (W / n) * (i + 0.5), y = yAt(x) + 2, col = colors[i % colors.length], delay = ((i * 0.37) % 3.2).toFixed(2);
+      out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect class="cap" x="-2.5" y="-1" width="5" height="4" rx="1"/><g class="bulb" style="animation-delay:-${delay}s"><ellipse cx="0" cy="9" rx="6" ry="8" fill="${col}" opacity=".5" filter="url(#glow)"/><ellipse cx="0" cy="8.5" rx="3.4" ry="5" fill="${col}"/></g></g>`;
+    }
+    $("lights").innerHTML = out;
+  }
+
+  /* ---------- Snow ---------- */
+  function snow() {
+    const cv = $("snow"), ctx = cv.getContext("2d");
+    let w, h, flakes = [];
+    const draw = () => { ctx.clearRect(0, 0, w, h); for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(230,240,240,${f.a})`; ctx.fill(); } };
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(80, (w * h) / 18000));
+      flakes = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.7, vy: 0.2 + Math.random() * 0.45, vx: -0.15 + Math.random() * 0.3, ph: Math.random() * 6.28, a: 0.2 + Math.random() * 0.4 }));
+      draw();
+    };
+    const step = () => {
+      for (const f of flakes) { f.ph += 0.01; f.y += f.vy; f.x += f.vx + Math.sin(f.ph) * 0.2; if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; } if (f.x > w + 4) f.x = -4; else if (f.x < -4) f.x = w + 4; }
+      draw(); requestAnimationFrame(step);
+    };
+    window.addEventListener("resize", resize);
+    resize();
+    if (!reduceMotion) requestAnimationFrame(step);
+  }
+
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800); }
+
+  const showDlg = d => { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+  const hideDlg = d => { if (d.close) d.close(); else d.removeAttribute("open"); };
+
+  /* ---------- "Wer bist du?" ---------- */
+  const whoDlg = $("who");
+  let pendingCat = null;
+  function startEntry(cat) {
+    pendingCat = cat || null;
+    const me = meGuest();
+    if (me) { openEditor(me, pendingCat); return; }
+    $("who-sub").textContent = cat ? `Du bringst etwas aus „${labelOf(cat)}“ mit. Wähl dein Kürzel, die Seite merkt es sich auf diesem Gerät.` : "Wähl dein Kürzel. Die Seite merkt es sich auf diesem Gerät.";
+    const sorted = state.guests.slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "de"));
+    $("who-grid").innerHTML = sorted.map(g => `<button type="button" data-who="${esc(g.id)}">${esc(g.name || "?")}</button>`).join("");
+    showDlg(whoDlg);
+  }
+  $("who-grid").addEventListener("click", e => {
+    const b = e.target.closest("[data-who]"); if (!b) return;
+    const g = state.guests.find(x => x.id === b.dataset.who); if (!g) return;
+    saveMe(g.id); hideDlg(whoDlg); render(); openEditor(g, pendingCat);
+  });
+  $("who-new").addEventListener("click", () => { hideDlg(whoDlg); openEditor(null, pendingCat); });
+  $("who-cancel").addEventListener("click", () => hideDlg(whoDlg));
+
+  /* ---------- Editor ---------- */
+  const dlg = $("editor");
+  let draft = null;
+  const blankItem = cats => ({ what: "", cats: cats || [], amount: "", veg: "", note: "" });
+  const fingerprint = g => g ? JSON.stringify({ n: g.name, r: g.rsvp, i: g.items, nr: g.nr }) : null;
+
+  function openEditor(guest, cat) {
+    const isNew = !guest;
+    draft = {
+      id: guest?.id || null, nr: guest?.nr ?? null, base: fingerprint(guest),
+      items: (guest ? itemsOf(guest) : []).map(it => ({ what: it.what || "", cats: catsOf(it), amount: it.amount || "", veg: it.veg || "", note: it.note || "" })),
+    };
+    let focusIdx = 0;
+    if (cat) {
+      const blank = draft.items.findIndex(it => !it.what && !it.cats.length);
+      if (blank >= 0) { draft.items[blank].cats = [cat]; focusIdx = blank; }
+      else { draft.items.push(blankItem([cat])); focusIdx = draft.items.length - 1; }
+    }
+    if (!draft.items.length) draft.items.push(blankItem());
+    $("ed-title").textContent = isNew ? "Ich bin dabei" : guest.name || "Eintrag";
+    $("ed-sub").textContent = isNew ? "Trag dein Kürzel, deine Zusage und dein Mitbringsel ein." : "Was bringst du zum Raclette-Buffet mit?";
+    $("ed-name").value = guest?.name || "";
+    $("ed-rsvp").value = guest ? (guest.rsvp || "") : "Ja";
+    $("ed-name-err").hidden = true; $("ed-err").hidden = true;
+    const del = $("ed-delete"); del.hidden = isNew; del.classList.remove("armed"); del.textContent = "Eintrag entfernen";
+    $("ed-save").disabled = false;
+    renderEditorItems();
+    showDlg(dlg);
+    setTimeout(() => (isNew ? $("ed-name") : $(`it-${focusIdx}-what`))?.focus(), 30);
+  }
+  function closeEditor() { hideDlg(dlg); draft = null; }
+
+  function renderEditorItems() {
+    $("ed-items").innerHTML = draft.items.map((it, i) => `
+      <div class="ed-item" data-i="${i}">
+        <div class="ed-item-head"><span class="lbl">Mitbringsel ${draft.items.length > 1 ? i + 1 : ""}</span>
+          ${draft.items.length > 1 ? `<button type="button" class="rm" data-rm="${i}">Entfernen</button>` : ""}</div>
+        <div class="field"><label for="it-${i}-what">Was bringst du mit?</label>
+          <input id="it-${i}-what" data-f="what" maxlength="120" value="${esc(it.what)}" placeholder="z. B. Raclette-Käse natur, in Scheiben"></div>
+        <div class="field"><span class="lbl" id="it-${i}-cl">Kategorie (zählt für den Raclette-Check)</span>
+          <div class="catpick" role="group" aria-labelledby="it-${i}-cl">${cats().map(c => `<button type="button" data-cat="${esc(c.key)}" aria-pressed="${it.cats.includes(c.key)}">${esc(c.label)}</button>`).join("")}</div></div>
+        <div class="row3">
+          <div class="field"><label for="it-${i}-amount">Menge</label>
+            <input id="it-${i}-amount" data-f="amount" maxlength="60" value="${esc(it.amount)}" placeholder="z. B. 600 g, 2 kg, 1 Gerät"></div>
+          <div class="field"><label for="it-${i}-veg">Vegetarisch?</label>
+            <select id="it-${i}-veg" data-f="veg">
+              <option value="" ${it.veg === "" ? "selected" : ""}>–</option>
+              <option value="ja" ${it.veg === "ja" ? "selected" : ""}>ja</option>
+              <option value="nein" ${it.veg === "nein" ? "selected" : ""}>nein</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="it-${i}-note">Anmerkung</label>
+          <input id="it-${i}-note" data-f="note" maxlength="140" value="${esc(it.note)}" placeholder="z. B. 8er-Gerät, vom Wochenmarkt"></div>
+      </div>`).join("");
+  }
+
+  const syncField = e => { const f = e.target.dataset.f; if (!f || !draft) return; draft.items[+e.target.closest(".ed-item").dataset.i][f] = e.target.value; };
+  $("ed-items").addEventListener("input", syncField);
+  $("ed-items").addEventListener("change", syncField);
+  $("ed-items").addEventListener("click", e => {
+    if (!draft) return;
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { draft.items.splice(+rm.dataset.rm, 1); renderEditorItems(); return; }
+    const chip = e.target.closest(".catpick button");
+    if (chip) {
+      const box = chip.closest(".ed-item"), cats = draft.items[+box.dataset.i].cats, c = chip.dataset.cat, k = cats.indexOf(c);
+      if (k >= 0) cats.splice(k, 1); else cats.push(c);
+      chip.setAttribute("aria-pressed", k < 0);
+      if (cats.length) box.classList.remove("bad");
+    }
+  });
+  $("ed-add-item").addEventListener("click", () => { draft.items.push(blankItem()); renderEditorItems(); $(`it-${draft.items.length - 1}-what`)?.focus(); });
+  $("ed-cancel").addEventListener("click", closeEditor);
+  dlg.addEventListener("close", () => { draft = null; });
+
+  function writeError(e) {
+    const code = e && e.code;
+    if (code === "invalid_argument" || code === "not_granted" || code === "revoked") { state.canWrite = false; render(); return "Du hast keine Bearbeitungsrechte für diese Liste."; }
+    if (code === "quota_exceeded") return "Die Liste ist voll. Bitte entferne zuerst einen alten Eintrag.";
+    if (code === "resource_exhausted") return "Zu viele Änderungen auf einmal. Versuch es in ein paar Sekunden noch einmal.";
+    return "Speichern hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.";
+  }
+  const formError = msg => { const m = $("ed-err"); m.textContent = msg; m.hidden = !msg; };
+
+  $("ed-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!draft || !state.db) return;
+    formError("");
+    const name = $("ed-name").value.trim();
+    const nameErr = $("ed-name-err");
+    if (!name) { nameErr.textContent = "Bitte trag deinen Namen oder dein Kürzel ein."; nameErr.hidden = false; $("ed-name").focus(); return; }
+    const dup = state.guests.find(g => g.id !== draft.id && String(g.name || "").trim().toLowerCase() === name.toLowerCase());
+    if (dup) { nameErr.textContent = `${dup.name} steht schon auf der Liste. Bearbeite bitte den vorhandenen Eintrag.`; nameErr.hidden = false; $("ed-name").focus(); return; }
+    nameErr.hidden = true;
+
+    // Every item with content needs a category, otherwise the Raclette-Check cannot count it
+    let firstBad = -1;
+    draft.items.forEach((it, i) => {
+      const filled = it.what.trim() || it.amount.trim() || it.note.trim();
+      const bad = filled && !it.cats.length;
+      document.querySelector(`.ed-item[data-i="${i}"]`)?.classList.toggle("bad", !!bad);
+      if (bad && firstBad < 0) firstBad = i;
+    });
+    if (firstBad >= 0) { formError("Wähl für jedes Mitbringsel mindestens eine Kategorie, damit der Raclette-Check es mitzählt."); return; }
+
+    // Someone else changed or removed this entry while the dialog was open
+    if (draft.id) {
+      const current = state.guests.find(g => g.id === draft.id);
+      if (!current) { formError("Dieser Eintrag wurde inzwischen entfernt. Schließ das Fenster und leg ihn bei Bedarf neu an."); return; }
+      if (fingerprint(current) !== draft.base) { formError("Jemand hat diesen Eintrag gerade geändert. Schließ das Fenster und öffne ihn neu, damit nichts verloren geht."); return; }
+    }
+
+    const items = draft.items
+      .map(it => ({ what: it.what.trim(), cats: it.cats.slice(), amount: it.amount.trim(), veg: it.veg, note: it.note.trim() }))
+      .filter(it => it.cats.length);
+    const nr = draft.nr ?? state.guests.reduce((m, g) => Math.max(m, Number(g.nr) || 0), 0) + 1;
+    const body = { nr, name, rsvp: $("ed-rsvp").value, items, updatedAt: new Date().toISOString() };
+    const isNew = !draft.id;
+    const ref = isNew ? state.db.collection("guests").doc() : state.db.doc("guests/" + draft.id);
+    const btn = $("ed-save"); btn.disabled = true;
+    try {
+      await ref.set(body);
+      if (isNew) saveMe(ref.id);
+      closeEditor(); render();
+      toast(isNew ? `Danke, ${name}! Du stehst auf der Liste.` : "Gespeichert.");
+    } catch (err) { btn.disabled = false; formError(writeError(err)); }
+  });
+
+  $("ed-delete").addEventListener("click", async () => {
+    const del = $("ed-delete");
+    if (!draft?.id || !state.db) return;
+    if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Wirklich entfernen?"; return; }
+    del.disabled = true;
+    const id = draft.id;
+    try { await state.db.doc("guests/" + id).delete(); if (state.me === id) saveMe(null); closeEditor(); toast("Eintrag entfernt."); }
+    catch (err) { formError(writeError(err)); }
+    finally { del.disabled = false; }
+  });
+
+  /* ---------- Bedarf-Editor ---------- */
+  const ndDlg = $("needs-dlg");
+  let nd = null;
+  const MODE_DEFAULT = { perPerson: 100, perDevice: 8, fixed: 1 };
+  const needsFingerprint = () => JSON.stringify(state.needs.map(n => [n.docId, n.key, n.label, n.ex, n.mode, n.value, n.unit, n.order]));
+  const newKey = () => "k-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const usageOf = key => state.guests.reduce((s, g) => s + itemsOf(g).filter(it => Array.isArray(it.cats) && it.cats.includes(key)).length, 0);
+  const ndError = msg => { const m = $("nd-err"); m.textContent = msg; m.hidden = !msg; };
+
+  function openNeeds() {
+    nd = {
+      base: needsFingerprint(), removed: [],
+      rows: cats().map(c => ({ docId: c.docId || null, key: c.key, label: c.label || "", ex: c.ex || "", mode: MODES[c.mode] ? c.mode : "free", value: c.value ?? "", unit: c.unit || "" })),
+    };
+    ndError(""); $("nd-save").disabled = false;
+    renderNeeds(); showDlg(ndDlg);
+  }
+  function renderNeeds() {
+    $("nd-list").innerHTML = nd.rows.map((r, i) => {
+      const free = r.mode === "free";
+      const unitVal = r.mode === "fixed" ? r.unit : r.mode === "perPerson" ? "g" : r.mode === "perDevice" ? "Geräte" : "";
+      return `<div class="need-row" data-i="${i}">
+        <div class="nr1">
+          <div class="field"><label for="nd-${i}-label">Kategorie</label><input id="nd-${i}-label" data-f="label" maxlength="40" value="${esc(r.label)}" placeholder="z. B. Glühwein"></div>
+          <div class="field"><label for="nd-${i}-mode">Richtwert</label><select id="nd-${i}-mode" data-f="mode">${Object.entries(MODES).map(([k, m]) => `<option value="${k}" ${r.mode === k ? "selected" : ""}>${m.label}</option>`).join("")}</select></div>
+          <div class="field"><label for="nd-${i}-value">${esc(MODES[r.mode].valueLabel)}</label><input id="nd-${i}-value" data-f="value" type="number" min="1" step="1" inputmode="numeric" value="${free ? "" : esc(r.value)}" ${free ? "disabled" : ""}></div>
+          <div class="field"><label for="nd-${i}-unit">Einheit</label><input id="nd-${i}-unit" data-f="unit" maxlength="16" value="${esc(unitVal)}" ${r.mode === "fixed" ? 'placeholder="z. B. Kisten"' : "disabled"}></div>
+        </div>
+        <div class="nr2">
+          <div class="field"><label for="nd-${i}-ex">Beispiele</label><input id="nd-${i}-ex" data-f="ex" maxlength="120" value="${esc(r.ex)}" placeholder="z. B. Baguette, Laugengebäck"></div>
+          <div class="need-acts">
+            <button type="button" data-mv="-1" aria-label="Nach oben" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" data-mv="1" aria-label="Nach unten" ${i === nd.rows.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" data-del>Entfernen</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  const syncNeed = e => {
+    const f = e.target.dataset.f; if (!f || !nd) return;
+    const i = +e.target.closest(".need-row").dataset.i, r = nd.rows[i];
+    if (f === "mode") {
+      r.mode = e.target.value;
+      if (r.mode !== "free" && !(Number(r.value) > 0)) r.value = MODE_DEFAULT[r.mode];
+      renderNeeds(); $(`nd-${i}-mode`)?.focus();
+      return;
+    }
+    r[f] = e.target.value;
+  };
+  $("nd-list").addEventListener("input", e => { if (e.target.dataset.f !== "mode") syncNeed(e); });
+  $("nd-list").addEventListener("change", syncNeed);
+  $("nd-list").addEventListener("click", e => {
+    if (!nd) return;
+    const row = e.target.closest(".need-row"); if (!row) return;
+    const i = +row.dataset.i;
+    const mv = e.target.closest("[data-mv]");
+    if (mv) {
+      const j = i + Number(mv.dataset.mv); if (j < 0 || j >= nd.rows.length) return;
+      [nd.rows[i], nd.rows[j]] = [nd.rows[j], nd.rows[i]]; renderNeeds(); return;
+    }
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      const used = usageOf(nd.rows[i].key);
+      if (used && !del.classList.contains("armed")) {
+        del.classList.add("armed");
+        del.textContent = `${used}× genutzt. Trotzdem?`;
+        return;
+      }
+      if (nd.rows[i].docId) nd.removed.push(nd.rows[i].docId);
+      nd.rows.splice(i, 1); renderNeeds();
+    }
+  });
+  $("nd-add").addEventListener("click", () => {
+    nd.rows.push({ docId: null, key: newKey(), label: "", ex: "", mode: "free", value: "", unit: "" });
+    renderNeeds(); $(`nd-${nd.rows.length - 1}-label`)?.focus();
+  });
+  $("nd-reset").addEventListener("click", () => {
+    DEFAULT_NEEDS.forEach(d => {
+      const r = nd.rows.find(x => x.key === d.key);
+      if (r) Object.assign(r, { label: d.label, ex: d.ex, mode: d.mode, value: d.value ?? "", unit: "" });
+      else nd.rows.push({ docId: null, key: d.key, label: d.label, ex: d.ex, mode: d.mode, value: d.value ?? "", unit: "" });
+    });
+    renderNeeds(); toast("Richtwerte aus dem Sheet eingesetzt. Zum Übernehmen speichern.");
+  });
+  $("nd-cancel").addEventListener("click", () => { hideDlg(ndDlg); nd = null; });
+  ndDlg.addEventListener("close", () => { nd = null; });
+
+  $("nd-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!nd || !state.db) return;
+    ndError("");
+    // Prüfen: Name vorhanden und eindeutig, Richtwert > 0
+    const seen = new Set(); let bad = -1, msg = "";
+    nd.rows.forEach((r, i) => {
+      const label = r.label.trim(), lc = label.toLowerCase();
+      let err = "";
+      if (!label) err = "Jede Kategorie braucht einen Namen.";
+      else if (seen.has(lc)) err = `Die Kategorie „${label}“ gibt es zweimal.`;
+      else if (r.mode !== "free" && !(Number(r.value) > 0)) err = `Bei „${label}“ fehlt ein Richtwert größer als 0.`;
+      seen.add(lc);
+      document.querySelector(`.need-row[data-i="${i}"]`)?.classList.toggle("bad", !!err);
+      if (err && bad < 0) { bad = i; msg = err; }
+    });
+    if (bad >= 0) { ndError(msg); return; }
+    if (!nd.rows.length) { ndError("Lass mindestens eine Kategorie stehen."); return; }
+    if (needsFingerprint() !== nd.base) { ndError("Jemand hat den Bedarf gerade geändert. Schließ das Fenster und öffne es neu, damit nichts verloren geht."); return; }
+
+    const btn = $("nd-save"); btn.disabled = true;
+    try {
+      for (let i = 0; i < nd.rows.length; i++) {
+        const r = nd.rows[i];
+        const body = { key: r.key, label: r.label.trim(), ex: r.ex.trim(), mode: r.mode, value: r.mode === "free" ? null : Number(r.value), unit: r.mode === "fixed" ? r.unit.trim() : "", order: i };
+        const prev = r.docId ? state.needs.find(n => n.docId === r.docId) : null;
+        if (prev && ["key", "label", "ex", "mode", "value", "unit", "order"].every(k => (prev[k] ?? null) === (body[k] ?? null))) continue;
+        const ref = r.docId ? state.db.doc("needs/" + r.docId) : state.db.collection("needs").doc();
+        await ref.set(body);
+      }
+      for (const id of nd.removed) await state.db.doc("needs/" + id).delete();
+      hideDlg(ndDlg); nd = null; toast("Bedarf gespeichert.");
+    } catch (err) { btn.disabled = false; ndError(writeError(err)); }
+  });
+  $("edit-needs").addEventListener("click", openNeeds);
+
+  /* ---------- Page events ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target;
+    const ed = t.closest("[data-edit]");
+    if (ed) { const g = state.guests.find(x => x.id === ed.dataset.edit); if (g) openEditor(g, null); return; }
+    const claim = t.closest("[data-claim]");
+    if (claim) { startEntry(claim.dataset.claim); return; }
+    const cat = t.closest(".cname");
+    if (cat) { state.cat = state.cat === cat.dataset.cat ? null : cat.dataset.cat; render(); if (state.cat) $("h-list").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); return; }
+    if (t.closest("#clear-cat")) { state.cat = null; render(); return; }
+    if (t.closest("#forget-me")) { saveMe(null); render(); }
+  });
+  $("f-all").addEventListener("click", () => { state.filter = "all"; render(); });
+  $("f-open").addEventListener("click", () => { state.filter = "open"; render(); });
+  $("my-entry").addEventListener("click", () => startEntry(null));
+
+  /* ---------- Boot ---------- */
+  drawLights();
+  renderCountdown();
+  setInterval(renderCountdown, 60000);
+  snow();
+  render();
+
+  (async () => {
+    const c = window.claude;
+    if (!c || typeof c.use !== "function") { state.status = "unavailable"; render(); return; }
+    let db = null, user = null;
+    try { [db, user] = await Promise.all([c.use("db"), c.use("user")]); } catch (_) {}
+    if (!db) { state.status = "unavailable"; render(); return; }
+    state.db = db;
+    try { if (user && (await user.can("data.write")) === false) state.canWrite = false; } catch (_) {}
+    // Ready once both the guest list and the Bedarf list have answered
+    const got = { guests: false, needs: false };
+    const slowT = setTimeout(() => { if (state.status === "loading") { state.status = "slow"; render(); } }, 10000);
+    const settle = (which, snap, hasData) => {
+      if (!snap.metadata.fromCache || hasData) got[which] = true;
+      if (got.guests && got.needs && state.status !== "error") { clearTimeout(slowT); state.status = "ready"; }
+      render();
+    };
+    const fail = () => { clearTimeout(slowT); state.status = state.guests.length ? "slow" : "error"; render(); };
+    db.collection("guests").onSnapshot(snap => {
+      state.guests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      settle("guests", snap, state.guests.length > 0);
+    }, fail);
+    db.collection("needs").onSnapshot(snap => {
+      state.needs = snap.docs.map(d => ({ docId: d.id, ...d.data() })).filter(n => n.key && n.label);
+      settle("needs", snap, state.needs.length > 0);
+    }, fail);
+  })();
+})();
+</script>
+</body></html>
