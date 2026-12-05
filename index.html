@@ -329,7 +329,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     <div class="panel-head">
       <div>
         <h2 id="h-list"><span class="arrow">→</span> Mitbringliste</h2>
-        <p>Wer bringt was? Momentaufnahme der Mitbringliste vom 05.12.2026. Änderungen und neue Einträge sind auf dieser Seite nicht möglich.</p>
+        <p>Wer bringt was? Mit dem Link könnt ihr Einträge ergänzen, bearbeiten und entfernen. Änderungen erscheinen bei allen nach spätestens etwa 10 Sekunden.</p>
       </div>
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Filter">
@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
   <footer>
     Gästeliste aus der Nuudel-Umfrage „4amojin Xmas Party“ (Fr 11.12.2026, alle mit Ja oder unter Vorbehalt, Stand 02.12.2026).
-    Datenübernahme aus der Google-Tabelle am 05.12.2026. Keine automatische Aktualisierung. Die Richtwerte im Raclette-Check sind Faustregeln; fehlende Mengen bleiben als offen gekennzeichnet.
+    Startdaten aus der Google-Tabelle vom 05.12.2026. Änderungen werden gemeinsam auf dieser Seite gespeichert; die Google-Tabelle wird nicht synchronisiert. Die Richtwerte im Raclette-Check sind Faustregeln; fehlende Mengen bleiben als offen gekennzeichnet.
   </footer>
 </main>
 
@@ -465,7 +465,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   const fmtG = g => g >= 1000 ? `${nf.format(g / 1000)} kg` : `${nf.format(Math.round(g))} g`;
 
   const SNAPSHOT_GUESTS = [{"id": "sheet-1", "nr": 1, "name": "FXB", "rsvp": "Ja", "items": [{"what": "Brot & Baguette", "cats": ["Brot & Baguette"], "amount": "", "veg": "", "note": ""}]}, {"id": "sheet-2", "nr": 2, "name": "TIF", "rsvp": "Ja", "items": [{"what": "Fleisch", "cats": ["Fleisch, Wurst & Fisch"], "amount": "2kg", "veg": "nein", "note": ""}]}, {"id": "sheet-3", "nr": 3, "name": "FXM", "rsvp": "Ja", "items": [{"what": "Gerät", "cats": ["Raclette-Gerät"], "amount": "1", "veg": "", "note": "8er"}, {"what": "Schinken, Kabanos, Speck, Shrimps", "cats": ["Fleisch, Wurst & Fisch"], "amount": "ausreichend", "veg": "nein", "note": ""}]}, {"id": "sheet-4", "nr": 4, "name": "BNM", "rsvp": "Ja", "items": [{"what": "Kartoffeln, Kräuterquark, bisschen was Eingelegtes", "cats": ["Kartoffeln", "Eingelegtes", "Saucen & Dips"], "amount": "x", "veg": "nein", "note": ""}]}, {"id": "sheet-5", "nr": 5, "name": "FMW", "rsvp": "Ja", "items": [{"what": "Nachtisch, Nicht-alkoholische Getränke, Kinderpunsch", "cats": ["Getränke", "Obst & Dessert"], "amount": "ausreichend für alle", "veg": "ja", "note": ""}]}, {"id": "sheet-6", "nr": 6, "name": "MIC", "rsvp": "Ja", "items": []}, {"id": "sheet-7", "nr": 7, "name": "BUB", "rsvp": "Ja", "items": [{"what": "Käse", "cats": ["Käse"], "amount": "", "veg": "", "note": ""}]}, {"id": "sheet-8", "nr": 8, "name": "JOB", "rsvp": "Unter Vorbehalt", "items": []}, {"id": "sheet-9", "nr": 9, "name": "DSL", "rsvp": "Ja", "items": []}, {"id": "sheet-10", "nr": 10, "name": "PHG", "rsvp": "Ja", "items": []}, {"id": "sheet-11", "nr": 11, "name": "VCM", "rsvp": "Unter Vorbehalt", "items": []}, {"id": "sheet-12", "nr": 12, "name": "HYB", "rsvp": "Ja", "items": []}, {"id": "sheet-13", "nr": 13, "name": "UHR", "rsvp": "Ja", "items": []}, {"id": "sheet-14", "nr": 14, "name": "JOS", "rsvp": "Ja", "items": []}];
-  const state = { guests: SNAPSHOT_GUESTS, needs: [], status: "ready", canWrite: false, filter: "all", cat: null, db: null, me: null };
+  const state = { guests: [], needs: [], status: "loading", canWrite: false, filter: "all", cat: null, db: null, me: null };
   try { state.me = localStorage.getItem(ME_KEY); } catch (_) {}
   const saveMe = id => { state.me = id; try { id ? localStorage.setItem(ME_KEY, id) : localStorage.removeItem(ME_KEY); } catch (_) {} };
 
@@ -589,7 +589,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     $("edit-needs").hidden = !canClaim;
 
     // Notes above the list
-    let notes = `<div class="note-bar">Stand: 05.12.2026 · Feste Momentaufnahme · Keine automatische Aktualisierung</div>`;
+    let notes = `<div class="note-bar">Gemeinsame Liste · Alle mit dem Link können bearbeiten</div>`;
     if (me && canClaim) notes += `<div class="note-bar"><span class="me-line">Du bist <b>${esc(me.name)}</b> auf diesem Gerät.</span><span class="me-line"><button type="button" id="forget-me">Nicht du?</button></span></div>`;
     if (state.cat) notes += `<div class="note-bar filter"><span>Nur Einträge mit Kategorie <b>${esc(labelOf(state.cat))}</b></span><button type="button" id="clear-cat">Filter aufheben</button></div>`;
     if (!state.canWrite && state.db) notes += `<div class="note-bar">Du kannst die Liste ansehen, aber nicht bearbeiten. Frag die Person, die sie geteilt hat, nach Bearbeitungsrechten.</div>`;
@@ -722,7 +722,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   function openEditor(guest, cat) {
     const isNew = !guest;
     draft = {
-      id: guest?.id || null, nr: guest?.nr ?? null, base: fingerprint(guest),
+      id: guest?.id || null, nr: guest?.nr ?? null, base: fingerprint(guest), revision: boardRevision,
       items: (guest ? itemsOf(guest) : []).map(it => ({ what: it.what || "", cats: catsOf(it), amount: it.amount || "", veg: it.veg || "", note: it.note || "" })),
     };
     let focusIdx = 0;
@@ -789,6 +789,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   dlg.addEventListener("close", () => { draft = null; });
 
   function writeError(e) {
+    if (e instanceof Error && e.message) return e.message;
     const code = e && e.code;
     if (code === "invalid_argument" || code === "not_granted" || code === "revoked") { state.canWrite = false; render(); return "Du hast keine Bearbeitungsrechte für diese Liste."; }
     if (code === "quota_exceeded") return "Die Liste ist voll. Bitte entferne zuerst einen alten Eintrag.";
@@ -831,11 +832,12 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     const nr = draft.nr ?? state.guests.reduce((m, g) => Math.max(m, Number(g.nr) || 0), 0) + 1;
     const body = { nr, name, rsvp: $("ed-rsvp").value, items, updatedAt: new Date().toISOString() };
     const isNew = !draft.id;
-    const ref = isNew ? state.db.collection("guests").doc() : state.db.doc("guests/" + draft.id);
+    const id = draft.id || crypto.randomUUID();
+    const revision = draft.revision;
     const btn = $("ed-save"); btn.disabled = true;
     try {
-      await ref.set(body);
-      if (isNew) saveMe(ref.id);
+      await state.db.saveGuest(id, body, revision);
+      if (isNew) saveMe(id);
       closeEditor(); render();
       toast(isNew ? `Danke, ${name}! Du stehst auf der Liste.` : "Gespeichert.");
     } catch (err) { btn.disabled = false; formError(writeError(err)); }
@@ -847,7 +849,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Wirklich entfernen?"; return; }
     del.disabled = true;
     const id = draft.id;
-    try { await state.db.doc("guests/" + id).delete(); if (state.me === id) saveMe(null); closeEditor(); toast("Eintrag entfernt."); }
+    try { await state.db.saveGuest(id, null, draft.revision); if (state.me === id) saveMe(null); closeEditor(); toast("Eintrag entfernt."); }
     catch (err) { formError(writeError(err)); }
     finally { del.disabled = false; }
   });
@@ -863,7 +865,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
   function openNeeds() {
     nd = {
-      base: needsFingerprint(), removed: [],
+      base: needsFingerprint(), revision: boardRevision, removed: [],
       rows: cats().map(c => ({ docId: c.docId || null, key: c.key, label: c.label || "", ex: c.ex || "", mode: MODES[c.mode] ? c.mode : "free", value: c.value ?? "", unit: c.unit || "" })),
     };
     ndError(""); $("nd-save").disabled = false;
@@ -962,15 +964,8 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
     const btn = $("nd-save"); btn.disabled = true;
     try {
-      for (let i = 0; i < nd.rows.length; i++) {
-        const r = nd.rows[i];
-        const body = { key: r.key, label: r.label.trim(), ex: r.ex.trim(), mode: r.mode, value: r.mode === "free" ? null : Number(r.value), unit: r.mode === "fixed" ? r.unit.trim() : "", order: i };
-        const prev = r.docId ? state.needs.find(n => n.docId === r.docId) : null;
-        if (prev && ["key", "label", "ex", "mode", "value", "unit", "order"].every(k => (prev[k] ?? null) === (body[k] ?? null))) continue;
-        const ref = r.docId ? state.db.doc("needs/" + r.docId) : state.db.collection("needs").doc();
-        await ref.set(body);
-      }
-      for (const id of nd.removed) await state.db.doc("needs/" + id).delete();
+      const needs = nd.rows.map((r, i) => ({ docId: r.docId || crypto.randomUUID(), key: r.key, label: r.label.trim(), ex: r.ex.trim(), mode: r.mode, value: r.mode === "free" ? null : Number(r.value), unit: r.mode === "fixed" ? r.unit.trim() : "", order: i }));
+      await state.db.saveNeeds(needs, nd.revision);
       hideDlg(ndDlg); nd = null; toast("Bedarf gespeichert.");
     } catch (err) { btn.disabled = false; ndError(writeError(err)); }
   });
@@ -991,6 +986,58 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   $("f-all").addEventListener("click", () => { state.filter = "all"; render(); });
   $("f-open").addEventListener("click", () => { state.filter = "open"; render(); });
   $("my-entry").addEventListener("click", () => startEntry(null));
+
+  // Public client configuration only. Never use a secret/service-role key here.
+  const BACKEND = { url: "https://hnqfjozrigprhhpexbiw.supabase.co", publishableKey: "sb_publishable_uiEaJsYEhCFHd8fH6wZBdA_PIQwungK" };
+  let boardRevision = null, syncing = false, writing = false;
+  async function boardRequest(method, query = '', body) {
+    if (!BACKEND.url || !BACKEND.publishableKey) throw new Error('Die gemeinsame Speicherung ist noch nicht eingerichtet.');
+    const response = await fetch(BACKEND.url + '/rest/v1/raclette_board?id=eq.christmas-2026' + query, {
+      method, headers: { apikey: BACKEND.publishableKey, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15000), cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('Speichern oder Laden ist fehlgeschlagen. Bitte erneut versuchen.');
+    return response.json();
+  }
+  function acceptBoard(row) {
+    if (!row || !Array.isArray(row.data?.guests) || !Array.isArray(row.data?.needs)) throw new Error('Die gemeinsame Liste konnte nicht geladen werden.');
+    // Ignore delayed responses older than a completed write.
+    if (boardRevision !== null && row.revision < boardRevision) return;
+    state.guests = row.data.guests; state.needs = row.data.needs;
+    boardRevision = row.revision; state.status = 'ready'; state.canWrite = true; render();
+  }
+  async function refreshBoard() {
+    if (syncing || writing) return;
+    syncing = true;
+    try { const rows = await boardRequest('GET', '&select=data,revision'); acceptBoard(rows[0]); }
+    catch (_) { state.status = state.guests.length ? 'slow' : 'error'; state.canWrite = false; render(); }
+    finally { syncing = false; }
+  }
+  async function saveBoard(data, expectedRevision) {
+    if (writing) throw new Error('Ein Speichervorgang läuft bereits.');
+    if (expectedRevision === null || expectedRevision !== boardRevision) throw new Error('Die Liste wurde inzwischen geändert. Bitte schließe das Formular und öffne es erneut.');
+    writing = true;
+    try {
+      const rows = await boardRequest('PATCH', '&revision=eq.' + expectedRevision, { data, revision: expectedRevision + 1 });
+      if (rows.length !== 1) throw new Error('Die Liste wurde inzwischen geändert. Bitte schließe das Formular und öffne es erneut.');
+      acceptBoard(rows[0]);
+    } finally { writing = false; }
+  }
+  state.db = {
+    async saveGuest(id, body, revision) {
+      const guests = state.guests.map(g => ({ ...g }));
+      const index = guests.findIndex(g => g.id === id);
+      if (body === null) { if (index < 0) throw new Error('Dieser Eintrag wurde bereits entfernt.'); guests.splice(index, 1); }
+      else if (index < 0) guests.push({ ...body, id });
+      else guests[index] = { ...body, id };
+      await saveBoard({ guests, needs: state.needs }, revision);
+    },
+    async saveNeeds(needs, revision) { await saveBoard({ guests: state.guests, needs }, revision); }
+  };
+  refreshBoard();
+  setInterval(() => { if (!document.hidden) refreshBoard(); }, 10000);
+  window.addEventListener('focus', refreshBoard);
+  window.addEventListener('online', refreshBoard);
 
   /* ---------- Boot ---------- */
   drawLights();
