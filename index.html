@@ -232,6 +232,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 .declined-summary p{margin:8px 0 0;color:var(--muted);font-size:13px}
 .declined-summary ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0 0}
 .declined-summary li{padding:5px 13px;border:1px solid var(--line-strong);border-radius:20px;color:var(--fg);font-weight:500;overflow-wrap:anywhere;max-width:100%}
+.quantity-fields{gap:7px}.quantity-hint{font-size:12px;color:var(--muted);margin:0 0 6px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(20px);background:var(--surface-2);border:1px solid var(--line-strong);color:var(--fg);padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:50;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -347,7 +348,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     <div class="panel-head">
       <div>
         <h2 id="h-check"><span class="arrow">→</span> Raclette-Check</h2>
-        <p>Was ist abgedeckt, was fehlt noch? Der Bedarf rechnet mit Mitgliedern und Begleitpersonen inklusive Zusagen unter Vorbehalt. Kinder zählen vorerst als volle Portion; Absagen und offene Zusagen zählen nicht mit. Mengen in g oder kg werden mitgezählt.</p>
+        <p>Was ist abgedeckt, was fehlt noch? Der Bedarf rechnet mit Mitgliedern und Begleitpersonen inklusive Zusagen unter Vorbehalt. Kinder zählen vorerst als volle Portion; Absagen und offene Zusagen zählen nicht mit. Mengen je Kategorie werden in kg verglichen. „Noch offen“ ist Bedarf minus bezifferte Zusagen; unklare Mengen sind darin noch nicht enthalten. Ein Eintrag allein bedeutet nicht „abgedeckt“.</p>
       </div>
       <div class="head-actions">
         <span class="tally" id="check-tally"></span>
@@ -452,7 +453,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   <form class="dlg" id="nd-form" novalidate>
     <div class="dlg-head">
       <h3 id="nd-title">Bedarf bearbeiten</h3>
-      <p>Kategorien und Richtwerte für den Raclette-Check. Der Bedarf rechnet automatisch mit der Zahl der Gäste.</p>
+      <p>Kategorien und anpassbare Richtwerte. Eingelegtes: 75 g, Brot: 100 g und Dips: 50 g pro Person als Startwerte. Der Gesamtbedarf und die Mitbringmengen erscheinen in kg.</p>
     </div>
     <div class="dlg-body">
       <div class="needs-list" id="nd-list"></div>
@@ -460,7 +461,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       <span class="err" id="nd-err" hidden></span>
     </div>
     <div class="dlg-foot">
-      <button type="button" class="btn ghost" id="nd-reset">Richtwerte aus dem Sheet</button>
+      <button type="button" class="btn ghost" id="nd-reset">Standard-Richtwerte</button>
       <span class="sp"></span>
       <button type="button" class="btn ghost" id="nd-cancel">Abbrechen</button>
       <button type="submit" class="btn primary" id="nd-save">Speichern</button>
@@ -476,7 +477,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
 
   /* ---------- Party config (from the sheet) ---------- */
   const PARTY_START = new Date(2026, 11, 11, 17, 0, 0);
-  // Richtwerte aus dem Sheet. Live-Werte kommen aus der Datenbank (Sammlung "needs"),
+  // Standard-Richtwerte. Live-Werte kommen aus der Datenbank (Sammlung "needs"),
   // diese Liste gilt nur, solange dort noch nichts gespeichert ist.
   // mode: perPerson (g pro Person) | perDevice (Personen pro Gerät) | fixed (feste Anzahl) | free (nach Gefühl)
   // key: dauerhafte Kennung, auf die Mitbringsel verweisen; label darf sich ändern.
@@ -486,9 +487,9 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     { key: "Kartoffeln", label: "Kartoffeln", ex: "festkochende Pellkartoffeln, schon gekocht", mode: "perPerson", value: 250 },
     { key: "Fleisch, Wurst & Fisch", label: "Fleisch, Wurst & Fisch", ex: "Schinken, Salami, Hähnchenstreifen, Lachs", mode: "perPerson", value: 100 },
     { key: "Gemüse & Pilze", label: "Gemüse & Pilze", ex: "Paprika, Champignons, Zucchini, Mais, Tomaten", mode: "perPerson", value: 150 },
-    { key: "Eingelegtes", label: "Eingelegtes", ex: "Cornichons, Silberzwiebeln, Maiskölbchen", mode: "free" },
-    { key: "Brot & Baguette", label: "Brot & Baguette", ex: "Baguette, Laugengebäck", mode: "free" },
-    { key: "Saucen & Dips", label: "Saucen & Dips", ex: "Kräuterquark, Knoblauchdip, Cocktailsauce", mode: "free" },
+    { key: "Eingelegtes", label: "Eingelegtes", ex: "Cornichons, Silberzwiebeln, Maiskölbchen", mode: "perPerson", value: 75 },
+    { key: "Brot & Baguette", label: "Brot & Baguette", ex: "Baguette, Laugengebäck", mode: "perPerson", value: 100 },
+    { key: "Saucen & Dips", label: "Saucen & Dips", ex: "Kräuterquark, Knoblauchdip, Cocktailsauce", mode: "perPerson", value: 50 },
     { key: "Obst & Dessert", label: "Obst & Dessert", ex: "Ananas, Birnen, Schokolade fürs Pfännchen", mode: "free" },
     { key: "Getränke", label: "Getränke", ex: "Glühwein, Kinderpunsch, Saft, Wasser", mode: "free" },
     { key: "Sonstiges", label: "Sonstiges", ex: "Deko, Servietten, Spieße, Gewürze", mode: "free" },
@@ -506,7 +507,8 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fmtG = g => g >= 1000 ? `${nf.format(g / 1000)} kg` : `${nf.format(Math.round(g))} g`;
+  const kgFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 3 });
+  const fmtG = g => `${kgFormat.format(g / 1000)} kg`;
 
   const SNAPSHOT_GUESTS = [{"id": "sheet-1", "nr": 1, "name": "FXB", "rsvp": "Ja", "items": [{"what": "Brot & Baguette", "cats": ["Brot & Baguette"], "amount": "", "veg": "", "note": ""}]}, {"id": "sheet-2", "nr": 2, "name": "TIF", "rsvp": "Ja", "items": [{"what": "Fleisch", "cats": ["Fleisch, Wurst & Fisch"], "amount": "2kg", "veg": "nein", "note": ""}]}, {"id": "sheet-3", "nr": 3, "name": "FXM", "rsvp": "Ja", "items": [{"what": "Gerät", "cats": ["Raclette-Gerät"], "amount": "1", "veg": "", "note": "8er"}, {"what": "Schinken, Kabanos, Speck, Shrimps", "cats": ["Fleisch, Wurst & Fisch"], "amount": "ausreichend", "veg": "nein", "note": ""}]}, {"id": "sheet-4", "nr": 4, "name": "BNM", "rsvp": "Ja", "items": [{"what": "Kartoffeln, Kräuterquark, bisschen was Eingelegtes", "cats": ["Kartoffeln", "Eingelegtes", "Saucen & Dips"], "amount": "x", "veg": "nein", "note": ""}]}, {"id": "sheet-5", "nr": 5, "name": "FMW", "rsvp": "Ja", "items": [{"what": "Nachtisch, Nicht-alkoholische Getränke, Kinderpunsch", "cats": ["Getränke", "Obst & Dessert"], "amount": "ausreichend für alle", "veg": "ja", "note": ""}]}, {"id": "sheet-6", "nr": 6, "name": "MIC", "rsvp": "Ja", "items": []}, {"id": "sheet-7", "nr": 7, "name": "BUB", "rsvp": "Ja", "items": [{"what": "Käse", "cats": ["Käse"], "amount": "", "veg": "", "note": ""}]}, {"id": "sheet-8", "nr": 8, "name": "JOB", "rsvp": "Unter Vorbehalt", "items": []}, {"id": "sheet-9", "nr": 9, "name": "DSL", "rsvp": "Ja", "items": []}, {"id": "sheet-10", "nr": 10, "name": "PHG", "rsvp": "Ja", "items": []}, {"id": "sheet-11", "nr": 11, "name": "VCM", "rsvp": "Unter Vorbehalt", "items": []}, {"id": "sheet-12", "nr": 12, "name": "HYB", "rsvp": "Ja", "items": []}, {"id": "sheet-13", "nr": 13, "name": "UHR", "rsvp": "Ja", "items": []}, {"id": "sheet-14", "nr": 14, "name": "JOS", "rsvp": "Ja", "items": []}];
   const state = { guests: [], needs: [], status: "loading", canWrite: false, filter: "all", cat: null, db: null, me: null };
@@ -521,7 +523,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   const partyLabel = g => `${1 + companionCount(g.additionalAdults)} Erw. · ${companionCount(g.children)} Kinder`;
   const itemsOf = g => (Array.isArray(g.items) ? g.items : []).filter(it => it && (String(it.what || "").trim() || (Array.isArray(it.cats) && it.cats.length)));
   const hasEntry = g => itemsOf(g).length > 0;
-  // Kategorien: aus der Datenbank, sonst die Richtwerte aus dem Sheet
+  // Kategorien: aus der Datenbank, sonst die Standard-Richtwerte
   const cats = () => (state.needs.length ? state.needs : DEFAULT_NEEDS).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const catByKey = key => cats().find(c => c.key === key) || null;
   const labelOf = key => catByKey(key)?.label || key;
@@ -535,15 +537,44 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   };
   const meGuest = () => state.guests.find(g => g.id === state.me) || null;
 
-  // "2kg", "ca. 600 g", "1,5 kg" -> grams; null when no weight is given
+  // Only unambiguous amounts count. Mixed-category amounts stay unallocated.
   function parseGrams(s) {
-    const m = String(s || "").match(/(\d+(?:[.,]\d+)?)\s*(kg|kilo|g|gramm)\b/i);
+    const m = String(s || "").trim().match(/^(?:ca\.?\s*)?(\d+(?:[.,]\d+)?)\s*(kg|kilo|g|gramm)\.?$/i);
     if (!m) return null;
-    const n = parseFloat(m[1].replace(",", "."));
-    return /^k/i.test(m[2]) ? n * 1000 : n;
+    return Number(m[1].replace(",", ".")) * (/^k/i.test(m[2]) ? 1000 : 1);
   }
-  const saysEnough = s => /ausreichend|genug|reichlich|für alle/i.test(String(s || ""));
-  const deviceUnits = it => { const m = String(it.amount || "").match(/\d+/); return m ? Math.max(1, parseInt(m[0], 10)) : 1; };
+  function parseUnits(s, unit) {
+    const text = String(s || "").trim();
+    const m = text.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+    if (!m) return null;
+    const suffix = m[2].toLowerCase();
+    const allowed = ["", String(unit || "Stück").toLowerCase(), "stück", "st."];
+    if (unit === "Geräte") allowed.push("gerät", "geräte");
+    return allowed.includes(suffix) ? Number(m[1].replace(",", ".")) : null;
+  }
+  const quantityKind = key => catByKey(key)?.mode === "perPerson" ? "weight" : ["perDevice", "fixed"].includes(catByKey(key)?.mode) ? "count" : "text";
+  const quantityUnit = key => quantityKind(key) === "weight" ? "kg" : catByKey(key)?.mode === "perDevice" ? "Geräte" : catByKey(key)?.unit || "Stück";
+  function initialQuantities(it) {
+    const result = {};
+    if (it.cats.length === 1) {
+      const key = it.cats[0], kind = quantityKind(key);
+      const value = kind === "weight" ? parseGrams(it.amount) : kind === "count" ? parseUnits(it.amount, quantityUnit(key)) : it.amount;
+      result[key] = value == null ? "" : String(kind === "weight" ? value / 1000 : value);
+    }
+    return result;
+  }
+  function serializeItems(items) {
+    return items.flatMap(it => {
+      if (!it.cats.length) return [];
+      const base = { what: it.what.trim(), veg: it.veg, note: it.note.trim() };
+      if (!it.quantitiesEdited && !it.cats.some(key => String(it.quantities?.[key] || "").trim())) return [{...base, cats:it.cats.slice(), amount:it.amount.trim()}];
+      return it.cats.map(key => {
+        const raw = String(it.quantities?.[key] || "").trim(), kind = quantityKind(key);
+        const amount = !raw ? "" : kind === "text" ? raw : `${Number(raw.replace(",", ".")).toFixed(3).replace(/\.?0+$/, "") || "0"} ${quantityUnit(key)}`;
+        return {...base, cats:[key], amount};
+      });
+    });
+  }
 
   function computeCheck(guestCount) {
     return cats().map(c => {
@@ -554,38 +585,31 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       const v = Number(c.value) || 0;
       if ((c.mode === "perDevice" || c.mode === "fixed") && v > 0) {
         const unit = c.mode === "perDevice" ? (n => n === 1 ? "Gerät" : "Geräte") : (() => c.unit || "Stück");
-        r.n = c.mode === "perDevice" ? Math.max(1, Math.ceil(guestCount / v)) : Math.ceil(v);
-        r.units = entries.reduce((s, e) => s + deviceUnits(e.it), 0);
-        r.status = r.units === 0 ? "miss" : r.units < r.n ? "low" : "ok";
-        r.pct = Math.min(100, (r.units / r.n) * 100);
+        r.n = c.mode === "perDevice" ? Math.max(0, Math.ceil(guestCount / v)) : Math.ceil(v);
+        const quantities = entries.map(e => catsOf(e.it).length === 1 ? parseUnits(e.it.amount, c.mode === "perDevice" ? "Geräte" : c.unit) : null);
+        r.unknown = quantities.filter(q => q == null).length;
+        r.units = quantities.reduce((s,q) => s + (q || 0), 0);
+        r.status = r.units >= r.n ? "ok" : !r.have ? "miss" : r.unknown ? "open" : "low";
+        r.pct = r.n ? Math.min(100, r.units / r.n * 100) : 100;
         r.needTxt = `${r.n} ${unit(r.n)}`;
-        r.haveTxt = `${r.units} von ${r.n} ${c.mode === "perDevice" ? (r.n === 1 ? "Gerät" : "Geräten") : unit(r.n)} zugesagt`;
+        r.haveTxt = `${nf.format(r.units)} zugesagt · ${nf.format(Math.max(0,r.n-r.units))} noch offen${r.unknown ? ` · ${r.unknown}× Menge klären` : ""}`;
       } else if (c.mode === "perPerson" && v > 0) {
         r.need = v * guestCount;
-        r.grams = 0; r.unknown = 0; r.enough = false;
+        r.grams = 0; r.unknown = 0;
         entries.forEach(({ it }) => {
-          // An item tagged with several categories (e.g. "Kartoffeln, Quark, Eingelegtes") gets no grams credited to each
-          const g = catsOf(it).length === 1 ? parseGrams(it.amount) : null;
-          if (saysEnough(it.amount)) r.enough = true;
-          else if (g != null) r.grams += g;
-          else r.unknown++;
+          const grams = catsOf(it).length === 1 ? parseGrams(it.amount) : null;
+          if (grams != null) r.grams += grams; else r.unknown++;
         });
-        if (!r.have) r.status = "miss";
-        else if (r.enough || r.grams >= r.need) r.status = "ok";
-        else if (r.unknown) r.status = "open";
-        else r.status = "low";
-        r.pct = r.status === "ok" ? 100 : Math.min(100, (r.grams / Math.max(1, r.need)) * 100);
+        r.status = r.grams >= r.need ? "ok" : !r.have ? "miss" : r.unknown ? "open" : "low";
+        r.pct = r.need ? Math.min(100, r.grams / r.need * 100) : 100;
         r.needTxt = fmtG(r.need);
-        const parts = [];
-        if (r.grams) parts.push(`${fmtG(r.grams)} eingetragen`);
-        if (r.enough) parts.push("„ausreichend“ zugesagt");
-        if (r.unknown) parts.push(`${r.unknown}× ohne Mengenangabe`);
-        r.haveTxt = parts.join(" · ") || "noch nichts eingetragen";
+        r.haveTxt = `${fmtG(r.grams)} zugesagt · ${fmtG(Math.max(0, r.need-r.grams))} noch offen`;
+        if (r.unknown) r.haveTxt += ` · ${r.unknown}× Menge klären (noch nicht eingerechnet)`;
       } else {
-        r.status = r.have ? "ok" : "miss";
+        r.status = r.have ? "open" : "miss";
         r.pct = null;
-        r.needTxt = "nach Gefühl";
-        r.haveTxt = r.have ? `${r.have} ${r.have === 1 ? "Eintrag" : "Einträge"}` : "noch nichts eingetragen";
+        r.needTxt = "Richtwert offen";
+        r.haveTxt = r.have ? `${r.have} ${r.have === 1 ? "Eintrag" : "Einträge"} · ob es reicht, ist noch offen` : "noch nichts eingetragen";
       }
       return r;
     });
@@ -622,7 +646,10 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
     const canClaim = state.canWrite && state.db && loaded;
     $("check").innerHTML = rows.map(r => {
       const who = loaded && r.names.length
-        ? `<span class="cwho">bringt: <b>${r.names.map(esc).join(", ")}</b></span>`
+        ? `<span class="cwho">bringt: <b>${r.entries.map(({g,it}) => {
+          const grams = catsOf(it).length === 1 ? parseGrams(it.amount) : null;
+          return esc(g.name || "?") + (r.c.mode === "perPerson" ? `: ${grams == null ? "Menge offen" : fmtG(grams)}` : "");
+        }).join(" · ")}</b></span>`
         : (r.c.ex ? `<span class="cex">z. B. ${esc(r.c.ex)}</span>` : "");
       const meter = loaded && r.pct != null ? `<span class="meter"><i style="width:${r.pct.toFixed(0)}%"></i></span>` : "";
       const rule = ruleText(r.c);
@@ -774,7 +801,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
   /* ---------- Editor ---------- */
   const dlg = $("editor");
   let draft = null;
-  const blankItem = cats => ({ what: "", cats: cats || [], amount: "", veg: "", note: "" });
+  const blankItem = cats => ({ what: "", cats: cats || [], amount: "", veg: "", note: "", quantities: {} });
   const fingerprint = g => g ? JSON.stringify({ n: g.name, r: g.rsvp, i: g.items, nr: g.nr, a: g.additionalAdults, c: g.children }) : null;
 
   function openEditor(guest, cat, identifyNew = false) {
@@ -783,6 +810,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       identifyNew, id: guest?.id || null, nr: guest?.nr ?? null, base: fingerprint(guest), revision: boardRevision,
       items: (guest ? itemsOf(guest) : []).map(it => ({ what: it.what || "", cats: catsOf(it), amount: it.amount || "", veg: it.veg || "", note: it.note || "" })),
     };
+    draft.items.forEach(it => { it.quantities = initialQuantities(it); });
     let focusIdx = 0;
     if (cat) {
       const blank = draft.items.findIndex(it => !it.what && !it.cats.length);
@@ -824,8 +852,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
         <div class="field"><span class="lbl" id="it-${i}-cl">Kategorie (zählt für den Raclette-Check)</span>
           <div class="catpick" role="group" aria-labelledby="it-${i}-cl">${cats().map(c => `<button type="button" data-cat="${esc(c.key)}" aria-pressed="${it.cats.includes(c.key)}">${esc(c.label)}</button>`).join("")}</div></div>
         <div class="row3">
-          <div class="field"><label for="it-${i}-amount">Menge</label>
-            <input id="it-${i}-amount" data-f="amount" maxlength="60" value="${esc(it.amount)}" placeholder="z. B. 600 g, 2 kg, 1 Gerät"></div>
+          <div class="field quantity-fields" id="it-${i}-quantities">${renderQuantities(it,i)}</div>
           <div class="field"><label for="it-${i}-veg">Vegetarisch?</label>
             <select id="it-${i}-veg" data-f="veg">
               <option value="" ${it.veg === "" ? "selected" : ""}>–</option>
@@ -838,7 +865,23 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       </div>`).join("");
   }
 
-  const syncField = e => { const f = e.target.dataset.f; if (!f || !draft) return; draft.items[+e.target.closest(".ed-item").dataset.i][f] = e.target.value; };
+  function renderQuantities(it,i) {
+    const hint = it.cats.length > 1 ? `<p class="quantity-hint">Bitte jede Kategorie einzeln beziffern. Die Mengen werden getrennt gespeichert.</p>` : "";
+    const legacy = it.amount && (it.cats.length > 1 || !String(it.quantities?.[it.cats[0]] || ""))
+      ? `<p class="quantity-hint">Bisherige Angabe: „${esc(it.amount)}“. Ohne zugeordnete Menge bleibt der Bedarf offen.</p>` : "";
+    return hint + legacy + (it.cats.length ? it.cats.map((key,j) => {
+      const kind=quantityKind(key), id=`it-${i}-q-${j}`;
+      return `<label for="${id}">${esc(labelOf(key))}${kind !== "text" ? ` (${esc(quantityUnit(key))})` : " – Menge"}</label>
+        <input id="${id}" data-q="${esc(key)}" ${kind !== "text" ? 'type="number" min="0" max="10000" step="any" inputmode="decimal"' : 'maxlength="60"'} value="${esc(it.quantities?.[key] || "")}" placeholder="${kind === "weight" ? "z. B. 0,5" : kind === "count" ? "z. B. 1" : "z. B. 2 Liter"}">`;
+    }).join("") : '<p class="quantity-hint">Wähle zuerst eine Kategorie, dann trage die Menge ein.</p>');
+  }
+  const syncField = e => {
+    if (!draft) return;
+    const row=e.target.closest(".ed-item"); if (!row) return;
+    const it=draft.items[+row.dataset.i];
+    if (e.target.dataset.q !== undefined) { it.quantities[e.target.dataset.q]=e.target.value; it.quantitiesEdited=true; return; }
+    const f=e.target.dataset.f; if (f) it[f]=e.target.value;
+  };
   $("ed-items").addEventListener("input", syncField);
   $("ed-items").addEventListener("change", syncField);
   $("ed-items").addEventListener("click", e => {
@@ -851,6 +894,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       if (k >= 0) cats.splice(k, 1); else cats.push(c);
       chip.setAttribute("aria-pressed", k < 0);
       if (cats.length) box.classList.remove("bad");
+      const index=+box.dataset.i; $( `it-${index}-quantities` ).innerHTML=renderQuantities(draft.items[index],index);
     }
   });
   $("ed-add-item").addEventListener("click", () => { draft.items.push(blankItem()); renderEditorItems(); $(`it-${draft.items.length - 1}-what`)?.focus(); });
@@ -901,9 +945,20 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       if (fingerprint(current) !== draft.base) { formError("Jemand hat diesen Eintrag gerade geändert. Schließ das Fenster und öffne ihn neu, damit nichts verloren geht."); return; }
     }
 
-    const items = draft.items
-      .map(it => ({ what: it.what.trim(), cats: it.cats.slice(), amount: it.amount.trim(), veg: it.veg, note: it.note.trim() }))
-      .filter(it => it.cats.length);
+    for (const [i,it] of draft.items.entries()) {
+      for (const [j,key] of it.cats.entries()) {
+        const value = String(it.quantities?.[key] || "").trim();
+        if (quantityKind(key) !== "text" && value) {
+          const n=Number(value.replace(",", ".")), precision=quantityKind(key) === "weight" ? 1000 : 1;
+          if (Math.abs(n*precision - Math.round(n*precision)) > 0.000001) { formError(quantityKind(key) === "weight" ? "Bitte kg mit höchstens drei Nachkommastellen eintragen." : "Bitte eine ganze Anzahl eintragen."); $(`it-${i}-q-${j}`).focus(); return; }
+        }
+        if (quantityKind(key) !== "text" && value && (!Number.isFinite(Number(value.replace(",", "."))) || Number(value.replace(",", ".")) < 0 || Number(value.replace(",", ".")) > 10000)) {
+          formError("Bitte eine Menge zwischen 0 und 10000 eintragen."); $(`it-${i}-q-${j}`).focus(); return;
+        }
+      }
+    }
+    const items = serializeItems(draft.items);
+    if (items.length > 20) { formError("Pro Mitglied sind höchstens 20 Mitbringsel/Kategorien möglich."); return; }
     const nr = draft.nr ?? state.guests.reduce((m, g) => Math.max(m, Number(g.nr) || 0), 0) + 1;
     const body = { nr, name, rsvp: $("ed-rsvp").value, additionalAdults, children, items, updatedAt: new Date().toISOString() };
     const isNew = !draft.id;
@@ -1013,7 +1068,7 @@ dialog::backdrop{background:rgba(2,8,9,.74);backdrop-filter:blur(3px)}
       if (r) Object.assign(r, { label: d.label, ex: d.ex, mode: d.mode, value: d.value ?? "", unit: "" });
       else nd.rows.push({ docId: null, key: d.key, label: d.label, ex: d.ex, mode: d.mode, value: d.value ?? "", unit: "" });
     });
-    renderNeeds(); toast("Richtwerte aus dem Sheet eingesetzt. Zum Übernehmen speichern.");
+    renderNeeds(); toast("Standard-Richtwerte eingesetzt. Zum Übernehmen speichern.");
   });
   $("nd-cancel").addEventListener("click", () => { hideDlg(ndDlg); nd = null; });
   ndDlg.addEventListener("close", () => { nd = null; });
